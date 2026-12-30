@@ -48,6 +48,26 @@ function yeniOyun(ad,devlet,rnk){
   for(let i=0;i<5;i++)S.pasalar.push(pasaUret());
   gunluk(ad+' Bey, Söğüt’te '+devlet+' sancağını dikti.');
 }
+/* ---------- yapay zekâ orduları: asker gerçek garnizonlardan çıkar, sağ kalanlar geri döner ---------- */
+const TUR=['azap','yaya','okcu','akinci','sipahi','yeniceri'];
+const azalt=(a,o)=>{const r=bos();for(const k in r)r[k]=Math.round((a[k]||0)*(1-o));return r};
+/* hedefe en yakın 3 şehirden asker toplar; güç yetmezse hiçbir şehre dokunmaz */
+function seferHazirla(d,h,tavan,enAzGuc){
+  const pay=C.map((c,i)=>i).filter(i=>i!==h&&S.sehir[i].o===d&&mesafe(i,h)<4.5).sort((a,b)=>mesafe(a,h)-mesafe(b,h)).slice(0,3).map(i=>{
+    const g=S.sehir[i].g,n=sayi(g)-(g.top||0),oran=n>10?Math.min(.6,(n-10)/n):0,r=bos();for(const t of TUR)r[t]=Math.floor((g[t]||0)*oran);return[i,r]});
+  const toplam=pay.reduce((t,[,r])=>t+sayi(r),0);if(toplam<15)return null;
+  const k=Math.min(1,tavan/toplam),ordu=bos();for(const[,r]of pay)for(const t of TUR){r[t]=Math.floor(r[t]*k);ordu[t]+=r[t]}
+  if(guc(ordu)<enAzGuc)return null;
+  for(const[i,r]of pay)for(const t of TUR)S.sehir[i].g[t]-=r[t];
+  return{d,ordu,kaynak:pay.filter(([,r])=>sayi(r)).map(([i,r])=>[i,sayi(r)])};
+}
+function seferDon(q,kalan){
+  if(!q.kaynak)return; /* eski kayıttaki sefer */
+  const toplam=q.kaynak.reduce((t,[,n])=>t+n,0),yedek=S.sehir.findIndex(s=>s.o===q.d);
+  for(const t of TUR){const hepsi=Math.round(kalan[t]||0);let elde=hepsi;
+    q.kaynak.forEach(([i,n],j)=>{const pay=j===q.kaynak.length-1?elde:Math.min(elde,Math.round(hepsi*n/toplam));elde-=pay;const v=S.sehir[i].o===q.d?i:yedek;if(v>=0)S.sehir[v].g[t]=(S.sehir[v].g[t]||0)+pay})}
+}
+function seferIptal(d){S.kuyruk=S.kuyruk.filter(q=>{if(q.d!==d)return true;seferDon(q,q.ordu);return false})}
 /* ---------- ekonomi ve ay ---------- */
 function gelir(){
   let g=0;for(const i of benimSehir()){const v=pasa(S.sehir[i].vali);g+=(C[i][4]*150)*(v?1+v.idare*.08:1)}
@@ -66,12 +86,17 @@ function ayGecir(){
   if(S.ay%6===0){S.pasalar=S.pasalar.filter(p=>p.isde);while(S.pasalar.filter(p=>!p.isde).length<4)S.pasalar.push(pasaUret())}
   /* yapay zekâ devletleri */
   if(Math.random()<.1&&S.ay>6){const a=Math.random()*C.length|0,s=S.sehir[a];if(s.o!=='ben'){const h=C.map((c,i)=>i).filter(i=>S.sehir[i].o!==s.o&&S.sehir[i].o!=='ben'&&i!==4&&mesafe(a,i)<2.2)[0];
-    if(h!==undefined&&!S.iliski[s.o].vasal&&!S.iliski[S.sehir[h].o].vasal&&guc(s.g)>guc(S.sehir[h].g)){gunluk(devAd(s.o)+', '+C[h][0]+' şehrini '+devAd(S.sehir[h].o)+' elinden aldı.');S.sehir[h].o=s.o}}}
+    if(h!==undefined&&!S.iliski[s.o].vasal&&!S.iliski[S.sehir[h].o].vasal){const hs=S.sehir[h],sefer=seferHazirla(s.o,h,1e9,guc(hs.g));
+      if(sefer){const sa=guc(sefer.ordu)*(.85+Math.random()*.3),sd=guc(hs.g)*(.85+Math.random()*.3)*1.3;
+        if(sa>sd){gunluk(devAd(s.o)+', '+C[h][0]+' şehrini '+devAd(hs.o)+' elinden aldı.');hs.o=s.o;hs.g=azalt(sefer.ordu,Math.min(.8,sd/sa*.6));hs.vali=null}
+        else{hs.g=azalt(hs.g,Math.min(.8,sa/sd*.6));seferDon(sefer,azalt(sefer.ordu,.75));gunluk(devAd(s.o)+', '+C[h][0]+' önlerinden püskürtüldü.')}}}}}
   for(const d in D){const il=S.iliski[d];if(il.vasal||il.ittifak)continue;
     if(!il.savas&&S.ay>12&&il.p<-25&&Math.random()<.03&&yakinlik(d)<6){il.savas=true;gunluk(D[d][0]+' sana savaş ilan etti!')}
-    if(il.savas&&S.ay>2&&!S.kuyruk.length&&Math.random()<.14){const kaynak=C.map((c,i)=>i).filter(i=>S.sehir[i].o===d),hedefler=benimSehir();let en=null;
-      for(const a of kaynak)for(const h of hedefler){const m=mesafe(a,h);if(m<4.5&&(!en||m<en.m))en={a,h,m}}
-      if(en){const n=Math.round(Math.min(sayi(S.sehir[en.a].g)*.7+10,45+S.ay*3));S.kuyruk.push({h:en.h,d,ordu:garnizon(n)})}}}
+    if(il.savas&&S.ay>2&&!S.kuyruk.length&&Math.random()<.14){const kaynak=C.map((c,i)=>i).filter(i=>S.sehir[i].o===d);
+      const hedefler=benimSehir().map(h=>[h,Math.min(99,...kaynak.map(a=>mesafe(a,h)))]).filter(x=>x[1]<4.5).sort((a,b)=>a[1]-b[1]);
+      for(const[h]of hedefler){const savunma=guc(S.sehir[h].g)+(S.konum===h?guc(S.ordu):0),sefer=seferHazirla(d,h,45+S.ay*3,savunma*.6);
+        if(sefer){S.kuyruk.push({h,d,ordu:sefer.ordu,kaynak:sefer.kaynak});gunluk(D[d][0]+' ordusu yürüyüşte: '+sefer.kaynak.map(([i])=>C[i][0]).join(', ')+' garnizonu seyreldi.');break}}}
+  }
   if(!S.kuyruk.length&&Math.random()<.12)olay();
 }
 const OLAY=[
@@ -85,7 +110,7 @@ function sonrakiIs(){
   if(!S)return;
   if(!benimSehir().length){modal('Devlet yıkıldı','<p>Elinde şehir kalmadı. '+kacis(S.devlet)+' tarihe karıştı.</p>',[['Yeni devlet kur',()=>{try{localStorage.removeItem('sancak-kayit')}catch(e){}anaMenu()}]]);return}
   if(!S.zafer&&S.sehir[4].o==='ben'&&toplamHakim()>=12){S.zafer=true;kaydet();modal('Cihan padişahı','<p>İstanbul elinde ve on iki şehir sancağına bağlı. '+kacis(S.ad)+' Han’ın devleti bir cihan devleti oldu. İstersen fethe devam et.</p>',[['Devam et',()=>{}]]);return}
-  if(S.kuyruk.length){const q=S.kuyruk[0],s=S.sehir[q.h];if(s.o!=='ben'){S.kuyruk.shift();return}
+  if(S.kuyruk.length){const q=S.kuyruk[0],s=S.sehir[q.h];if(s.o!=='ben'){S.kuyruk.shift();seferDon(q,q.ordu);return}
     const burada=S.konum===q.h,sav=topla(s.g,burada?S.ordu:bos());
     modal(C[q.h][0]+' kuşatma altında','<p>'+D[q.d][0]+' '+sayi(q.ordu)+' askerle saldırıyor. Savunmada '+sayi(sav)+' asker var'+(burada?' ve ordunun başındasın.':'.')+'</p>',[
       ['3B komuta et',()=>{S.kuyruk.shift();savas({benim:sav,dusman:q.ordu,d:q.d,kusatma:true,savunan:0,tohum:q.h},r=>savunmaSonu(q,burada,sav,r))}],
@@ -94,7 +119,7 @@ function sonrakiIs(){
 const topla=(a,b)=>{const r=bos();for(const k in r)r[k]=(a[k]||0)+(b[k]||0);return r};
 function savunmaSonu(q,burada,once,r){
   const s=S.sehir[q.h];
-  if(r.kazandi){const k=Object.assign(bos(),r.kalan);
+  if(r.kazandi){const k=Object.assign(bos(),r.kalan);seferDon(q,r.dusmanKalan);
     if(burada){const oran={};for(const t in k){const o=once[t]?k[t]/once[t]:0;oran[t]=o;s.g[t]=Math.round(s.g[t]*o);S.ordu[t]=Math.round(S.ordu[t]*o)}}else s.g=k;
     S.akce+=200;gunluk(C[q.h][0]+' savunuldu, düşman püskürtüldü.')}
   else{s.o=q.d;s.g=Object.assign(bos(),r.dusmanKalan);s.vali=null;if(burada){S.ordu=Object.assign(bos(),{azap:8,okcu:5});const y=benimSehir()[0];if(y!==undefined){S.konum=y;Dunya.orduKoy(y)}}
@@ -218,9 +243,9 @@ const IS={
   elci:d=>{S.akce-=200;const a=12+(vezir()?vezir().dip*3:0);S.iliski[d].p=Math.min(100,S.iliski[d].p+a);toast('Elçin hediyelerle döndü. İlişki +'+a)},
   ittifak:d=>{S.iliski[d].ittifak=true;gunluk(D[d][0]+' ile ittifak kuruldu.')},
   ilan:d=>{const il=S.iliski[d];il.savas=true;il.ittifak=false;il.p=Math.min(il.p,-50);gunluk(D[d][0]+' devletine savaş ilan ettin.')},
-  baris:d=>{S.akce-=400;const il=S.iliski[d];il.savas=false;il.p=-10;S.kuyruk=S.kuyruk.filter(q=>q.d!==d);gunluk(D[d][0]+' ile barış yapıldı.')},
+  baris:d=>{S.akce-=400;const il=S.iliski[d];il.savas=false;il.p=-10;seferIptal(d);gunluk(D[d][0]+' ile barış yapıldı.')},
   vasal:d=>{const il=S.iliski[d],o=benimGuc()/Math.max(1,devletGuc(d)),sans=G.kis((o-1.5)*.22+il.p/220+(vezir()?vezir().dip*.05:0),.05,.95);
-    if(Math.random()<sans){il.vasal=true;il.savas=false;il.ittifak=false;S.kuyruk=S.kuyruk.filter(q=>q.d!==d);gunluk(D[d][0]+' hâkimiyetini tanıdı, her ay haraç ödeyecek.');toast(D[d][0]+' artık vasalın!')}
+    if(Math.random()<sans){il.vasal=true;il.savas=false;il.ittifak=false;seferIptal(d);gunluk(D[d][0]+' hâkimiyetini tanıdı, her ay haraç ödeyecek.');toast(D[d][0]+' artık vasalın!')}
     else{il.p-=15;toast('Elçin geri çevrildi.')}}
 };
 function gorevden(id){if(S.vezir===id)S.vezir=null;if(S.serdar===id)S.serdar=null;S.sehir.forEach(s=>{if(s.vali===id)s.vali=null})}
