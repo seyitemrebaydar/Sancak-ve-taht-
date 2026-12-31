@@ -194,7 +194,7 @@ function eskiya(){
 }
 function yuru(i){
   const ay=yolAy(S.konum,i);
-  $('#panel').classList.add('kapali');
+  $('#panel').classList.add('kapali');boyut();
   Dunya.yuru(i,()=>{S.konum=i;for(let k=0;k<ay;k++)ayGecir();kaydet();$('#panel').classList.remove('kapali');toast(C[i][0]+' önlerindesin ('+ay+' ay).');ciz();sonrakiIs()});
 }
 
@@ -221,10 +221,10 @@ function panelHarita(){
 }
 function panelOrdu(){
   const yerde=S.sehir[S.konum].o==='ben';
-  let h='<h2>Ordu-yu Hümayun</h2><p>'+sayi(S.ordu)+' asker · aylık gelir '+gelir()+', gider '+gider()+' akçe'+(yerde?'':'<br>Asker yazmak için kendi şehrine dön.')+'</p>';
+  let h='<h2>Ordu-yu Hümayun</h2><p>'+sayi(S.ordu)+' asker · aylık gelir '+gelir()+', gider '+gider()+' akçe'+(yerde?'':'<br>Asker yazmak için kendi şehrine dön.')+'</p><div class="birlikler">';
   for(const k in B){const b=B[k],kilit=(k==='yeniceri'&&S.yapi.saray<2)||(k==='top'&&!S.yapi.tophane),h2=Math.floor(S.havuz[k]),n=k==='top'?1:10,al=Math.min(n,h2);
-    h+='<div class="satir"><div><b>'+b.ad+'</b> × '+S.ordu[k]+'<small>'+b.not+' · hazır '+(kilit?0:h2)+'</small></div>'+dz('yaz',k,'+'+(al||n)+' · '+b.ucret*(al||n),!yerde||kilit||!al||S.akce<b.ucret*al)+'</div>'}
-  return h;
+    h+='<div class="satir"><div><b>'+b.ad+'</b> × '+S.ordu[k]+'<small><span class="aciklama">'+b.not+' · </span>hazır '+(kilit?0:h2)+'</small></div>'+dz('yaz',k,'+'+(al||n)+' · '+b.ucret*(al||n),!yerde||kilit||!al||S.akce<b.ucret*al)+'</div>'}
+  return h+'</div>';
 }
 function panelDivan(){
   let h='<h2>Divan-ı Hümayun</h2><p>Sadrazam: <b>'+(vezir()?vezir().ad:'atanmadı')+'</b> (gelir ve diplomasi)<br>Serdar: <b>'+(serdar()?serdar().ad:'atanmadı')+'</b> (savaşta vuruş gücü)</p>';
@@ -255,7 +255,7 @@ function ciz(){
   if(!S||mod==='menu')return;
   $('#unvan').textContent=S.ad+' '+unvan();$('#devletAd').textContent=S.devlet+' · '+tarih();
   $('#akce').textContent=Math.round(S.akce)+' akçe';$('#ordusay').textContent=sayi(S.ordu)+' asker · '+toplamHakim()+' şehir';
-  $('#panel').innerHTML={harita:panelHarita,ordu:panelOrdu,divan:panelDivan,dip:panelDip}[sekme]();
+  $('#panel').dataset.s=sekme;$('#panel').innerHTML={harita:panelHarita,ordu:panelOrdu,divan:panelDivan,dip:panelDip}[sekme]();
   document.querySelectorAll('[data-sekme]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sekme===sekme));
   Dunya.renkle(S.sehir.map(s=>s.o),renk,S.renk);Dunya.sec(sec??S.konum);
   if(mod!=='savas'){mod=sekme==='divan'?'saray':'harita';if(mod==='saray')heyetKur();boyut()}
@@ -290,9 +290,9 @@ function anaMenu(){
   $('#giris').hidden=false;$('#devam').hidden=!k;$('#kayitUyari').hidden=!!k||!hamKayit();
 }
 function gir(){$('#giris').hidden=true;document.body.classList.remove('menude');mod='harita';sekme='harita';sec=null;Dunya.orduKoy(S.konum);Dunya.odak(S.konum);ciz();sonrakiIs()}
-$('#devam').onclick=()=>{S=oku();gir()};
+$('#devam').onclick=()=>{yatayKilit();S=oku();gir()};
 $('#yeniForm').onsubmit=e=>{e.preventDefault()};
-$('#kurBtn').onclick=()=>{const ham=hamKayit();if(ham&&!oku())yedekle(ham,'okunamayan');yeniOyun($('#fAd').value.trim()||'Osman',$('#fDevlet').value.trim()||'Osmanlı Beyliği',document.querySelector('[name=renk]:checked').value);kaydet();gir();
+$('#kurBtn').onclick=()=>{yatayKilit();const ham=hamKayit();if(ham&&!oku())yedekle(ham,'okunamayan');yeniOyun($('#fAd').value.trim()||'Osman',$('#fDevlet').value.trim()||'Osmanlı Beyliği',document.querySelector('[name=renk]:checked').value);kaydet();gir();
   modal('Beyliğin kuruldu','<p><b>Harita:</b> bir şehre dokun, ordunla yürü, kuşat.<br><b>Divan:</b> paşa tut, sadrazam ata, saray ve tophane yap.<br><b>Savaş:</b> sol çubukla atını sür, kılıçla vur, askerine emir ver.</p><p>Güçlenmek için önce eşkıya avla, asker topla, sonra İznik’e yürü.</p>',[['Başla',()=>{}]])};
 
 /* ---------- grafik ayarları ---------- */
@@ -350,17 +350,32 @@ joy.onpointermove=e=>{if(e.pointerId===jid)jh(e)};
 joy.onpointerup=joy.onpointercancel=()=>{jid=null;Savas.joy.x=Savas.joy.y=0;top_.style.transform=''};
 
 /* ---------- çizim döngüsü ---------- */
+/* yatay telefon: panel sağda, sahne panelin açık bıraktığı yere ortalanır */
+const alcak=matchMedia('(orientation:landscape) and (max-height:540px)');
 function boyut(){
   const w=tuval.clientWidth,h=tuval.clientHeight;if(!w||!h)return;G.renderer.setSize(w,h,false);
   for(const k of[Dunya.kam,Dunya.sKam,Savas.kam])if(k){k.aspect=w/h;k.updateProjectionMatrix()}
-  /* saray panelin üstünde kalsın */
-  const s=Dunya.sKam,p=$('#panel');if(s){if(mod==='saray'&&w<760&&!p.classList.contains('kapali'))s.setViewOffset(w,h,0,h*.19,w,h);else s.clearViewOffset()}
+  const p=$('#panel'),acik=!p.classList.contains('kapali')&&p.offsetWidth>0,yan=acik&&alcak.matches&&mod!=='savas'?p.offsetWidth/2:0;
+  for(const k of[Dunya.kam,Dunya.sKam])if(k){
+    if(yan)k.setViewOffset(w,h,yan,0,w,h);
+    else if(k===Dunya.sKam&&mod==='saray'&&w<760&&h>w&&acik)k.setViewOffset(w,h,0,h*.19,w,h); /* dikey: saray panelin üstünde kalsın */
+    else k.clearViewOffset()}
 }
+/* ---------- yalnız yatay: dikey dokunmatik ekranda oyun durur, yön kilidi denenir ---------- */
+const dikMi=matchMedia('(orientation:portrait) and (pointer:coarse)');
+async function yatayKilit(){
+  if(!matchMedia('(pointer:coarse)').matches)return true;
+  try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen({navigationUI:'hide'})}catch(e){}
+  try{await screen.orientation.lock('landscape');return true}catch(e){return false}
+}
+$('#kilitBtn').onclick=async()=>{$('#kilitNot').hidden=await yatayKilit()};
+dikMi.addEventListener('change',()=>{if(!dikMi.matches)return boyut();
+  parmak.clear();jid=null;Savas.joy.x=Savas.joy.y=0;top_.style.transform='';for(const k in Savas.tus)delete Savas.tus[k]});
 addEventListener('resize',boyut);
 const etiketler=C.map((c,i)=>{const b=document.createElement('button');b.textContent=c[0];b.onclick=()=>{if(!Dunya.yuruyor)sehirSec(i)};$('#etiketler').appendChild(b);return b});
 let once=performance.now();
 function dongu(an){
-  requestAnimationFrame(dongu);if(an-once<15)return;const ham=(an-once)/1000,dt=Math.min(.05,ham);once=an;
+  requestAnimationFrame(dongu);if(dikMi.matches){once=an;return}if(an-once<15)return;const ham=(an-once)/1000,dt=Math.min(.05,ham);once=an;
   if(!document.hidden&&G.Post.izle(ham)){grafikUygula();toast('Akıcılık için grafik ayarı düşürüldü.')}
   if(mod==='savas'){if(Savas.acik){Savas.guncelle(dt);G.Post.ciz(Savas.sahne,Savas.kam,dt)}}
   else if(mod==='saray'){Dunya.sarayGuncelle(dt);G.Post.ciz(Dunya.saray,Dunya.sKam,dt)}

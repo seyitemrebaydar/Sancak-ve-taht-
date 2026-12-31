@@ -61,6 +61,39 @@ input[type=text]{display:block;width:100%;box-sizing:border-box;margin:3px 0 10p
 #emirler{position:absolute;left:var(--sol);right:var(--sag);bottom:14px;display:flex;gap:8px;justify-content:center}
 #emirler button{flex:1;max-width:130px}
 #kcanDis{position:absolute;left:50%;transform:translateX(-50%);bottom:56px;width:150px;height:7px;background:rgba(0,0,0,.55);border:1px solid var(--sir)}#kcan{display:block;height:100%;background:var(--altin)}
+/* ---------- yalnız yatay: dikey dokunmatik ekranda oyun durur ---------- */
+#cevir{display:none;position:absolute;inset:0;z-index:20;overflow:auto;background:var(--gece);text-align:center;padding-block:24px;padding-left:var(--sol);padding-right:var(--sag)}
+#cevir>div{margin:auto;max-width:320px}
+#cevir .tel{width:44px;height:76px;margin:0 auto 22px;border:3px solid var(--altin);border-radius:8px;animation:cevir 2.4s ease-in-out infinite}
+@keyframes cevir{0%,20%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+@media (prefers-reduced-motion:reduce){#cevir .tel{animation:none;transform:rotate(-90deg)}}
+@media (orientation:portrait) and (pointer:coarse){#cevir{display:flex}}
+/* ---------- dokunma hedefleri ---------- */
+@media (pointer:coarse){#kcanDis{bottom:68px}button{min-height:48px;min-width:48px}#etiketler button{min-height:0;min-width:0}.renkler input{width:40px;height:40px}}
+/* ---------- yatay telefon ---------- */
+@media (orientation:landscape) and (max-height:540px){
+  #ust{padding-block:3px;min-height:44px;box-sizing:border-box;align-items:center}
+  #unvan{font-size:16px;line-height:1.1}#akce{font-size:15px;line-height:1.1}#ust small{font-size:12px;line-height:1.15}
+  #alt{left:0;right:0;top:46px;width:auto;max-height:none;justify-content:flex-end}
+  #panel{align-self:flex-end;box-sizing:border-box;width:min(340px,48%);max-height:none;padding-block:4px;padding-left:10px;border-left:2px solid var(--altin)}
+  #panel[data-s=ordu]{width:min(470px,66%)}
+  #panel h2{font-size:17px;margin:0}#panel p{margin:2px 0;font-size:13px;line-height:1.25}
+  #nav{flex-wrap:nowrap;padding-block:4px;gap:4px}#nav button{padding-inline:2px;font-size:13px}
+  .birlikler{display:grid;grid-template-columns:1fr 1fr;column-gap:10px}
+  .birlikler .satir{flex-wrap:nowrap;gap:4px;padding:0}.birlikler .satir>div:first-child{flex:1 1 0;line-height:1.2}
+  .birlikler button{padding-inline:4px;font-size:12px;white-space:nowrap}.birlikler .aciklama{display:none}
+  #dunyaBtn{top:52px;right:auto;left:var(--sol)}
+  #toast{top:auto;bottom:62px;left:var(--sol);right:auto;margin:0;max-width:min(300px,32%)}
+  .perde{padding-block:8px}.kart{max-width:560px;padding:10px 14px}
+  #giris h1{font-size:24px;margin:0}#giris p{margin:2px 0;font-size:13px}
+  #yeniForm{display:grid;grid-template-columns:1fr 1fr;column-gap:10px}#yeniForm>div{grid-column:1/-1}
+  input[type=text]{margin-bottom:6px}.renkler{margin:2px 0 6px}
+  #skor{padding-block:4px}
+  #taktik{top:92px;width:min(360px,56%);max-height:calc(100% - 100px)}#taktikListe{grid-template-columns:1fr 1fr}#taktik h3{margin:0 0 4px;font-size:15px}
+  #joy{bottom:14px}#vurBtn{bottom:22px}
+  #emirler{left:calc(var(--sol) + 124px);right:calc(var(--sag) + 102px);bottom:10px}
+  #kcanDis{bottom:64px}#bildiri{font-size:20px;padding:8px 16px}
+}
 </style>
 <div id="oyun" lang="tr">
 <canvas id="tuval" aria-label="3B oyun sahnesi"></canvas>
@@ -93,6 +126,7 @@ input[type=text]{display:block;width:100%;box-sizing:border-box;margin:3px 0 10p
   </form>
 </div></div>
 <div class="perde" id="modal" hidden><div class="kart"><h2 id="mBaslik"></h2><div id="mIcerik"></div><div class="sira" id="mDugme"></div></div></div>
+<div id="cevir" role="alertdialog" aria-labelledby="cevirBaslik"><div><div class="tel" aria-hidden="true"></div><h2 id="cevirBaslik">Telefonunu yan çevir</h2><p>Sancak ve Taht yatay oynanır. Oyun bu sırada durur.</p><button type="button" id="kilitBtn">Tam ekran ve yatay kilit</button><p id="kilitNot" hidden>Bu cihazda yön buradan kilitlenemiyor. Otomatik döndürmeyi açıp telefonu yan çevir.</p></div></div>
 <div id="yukle">Harita çiziliyor…</div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -1371,7 +1405,7 @@ function eskiya(){
 }
 function yuru(i){
   const ay=yolAy(S.konum,i);
-  $('#panel').classList.add('kapali');
+  $('#panel').classList.add('kapali');boyut();
   Dunya.yuru(i,()=>{S.konum=i;for(let k=0;k<ay;k++)ayGecir();kaydet();$('#panel').classList.remove('kapali');toast(C[i][0]+' önlerindesin ('+ay+' ay).');ciz();sonrakiIs()});
 }
 
@@ -1398,10 +1432,10 @@ function panelHarita(){
 }
 function panelOrdu(){
   const yerde=S.sehir[S.konum].o==='ben';
-  let h='<h2>Ordu-yu Hümayun</h2><p>'+sayi(S.ordu)+' asker · aylık gelir '+gelir()+', gider '+gider()+' akçe'+(yerde?'':'<br>Asker yazmak için kendi şehrine dön.')+'</p>';
+  let h='<h2>Ordu-yu Hümayun</h2><p>'+sayi(S.ordu)+' asker · aylık gelir '+gelir()+', gider '+gider()+' akçe'+(yerde?'':'<br>Asker yazmak için kendi şehrine dön.')+'</p><div class="birlikler">';
   for(const k in B){const b=B[k],kilit=(k==='yeniceri'&&S.yapi.saray<2)||(k==='top'&&!S.yapi.tophane),h2=Math.floor(S.havuz[k]),n=k==='top'?1:10,al=Math.min(n,h2);
-    h+='<div class="satir"><div><b>'+b.ad+'</b> × '+S.ordu[k]+'<small>'+b.not+' · hazır '+(kilit?0:h2)+'</small></div>'+dz('yaz',k,'+'+(al||n)+' · '+b.ucret*(al||n),!yerde||kilit||!al||S.akce<b.ucret*al)+'</div>'}
-  return h;
+    h+='<div class="satir"><div><b>'+b.ad+'</b> × '+S.ordu[k]+'<small><span class="aciklama">'+b.not+' · </span>hazır '+(kilit?0:h2)+'</small></div>'+dz('yaz',k,'+'+(al||n)+' · '+b.ucret*(al||n),!yerde||kilit||!al||S.akce<b.ucret*al)+'</div>'}
+  return h+'</div>';
 }
 function panelDivan(){
   let h='<h2>Divan-ı Hümayun</h2><p>Sadrazam: <b>'+(vezir()?vezir().ad:'atanmadı')+'</b> (gelir ve diplomasi)<br>Serdar: <b>'+(serdar()?serdar().ad:'atanmadı')+'</b> (savaşta vuruş gücü)</p>';
@@ -1432,7 +1466,7 @@ function ciz(){
   if(!S||mod==='menu')return;
   $('#unvan').textContent=S.ad+' '+unvan();$('#devletAd').textContent=S.devlet+' · '+tarih();
   $('#akce').textContent=Math.round(S.akce)+' akçe';$('#ordusay').textContent=sayi(S.ordu)+' asker · '+toplamHakim()+' şehir';
-  $('#panel').innerHTML={harita:panelHarita,ordu:panelOrdu,divan:panelDivan,dip:panelDip}[sekme]();
+  $('#panel').dataset.s=sekme;$('#panel').innerHTML={harita:panelHarita,ordu:panelOrdu,divan:panelDivan,dip:panelDip}[sekme]();
   document.querySelectorAll('[data-sekme]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sekme===sekme));
   Dunya.renkle(S.sehir.map(s=>s.o),renk,S.renk);Dunya.sec(sec??S.konum);
   if(mod!=='savas'){mod=sekme==='divan'?'saray':'harita';if(mod==='saray')heyetKur();boyut()}
@@ -1467,9 +1501,9 @@ function anaMenu(){
   $('#giris').hidden=false;$('#devam').hidden=!k;$('#kayitUyari').hidden=!!k||!hamKayit();
 }
 function gir(){$('#giris').hidden=true;document.body.classList.remove('menude');mod='harita';sekme='harita';sec=null;Dunya.orduKoy(S.konum);Dunya.odak(S.konum);ciz();sonrakiIs()}
-$('#devam').onclick=()=>{S=oku();gir()};
+$('#devam').onclick=()=>{yatayKilit();S=oku();gir()};
 $('#yeniForm').onsubmit=e=>{e.preventDefault()};
-$('#kurBtn').onclick=()=>{const ham=hamKayit();if(ham&&!oku())yedekle(ham,'okunamayan');yeniOyun($('#fAd').value.trim()||'Osman',$('#fDevlet').value.trim()||'Osmanlı Beyliği',document.querySelector('[name=renk]:checked').value);kaydet();gir();
+$('#kurBtn').onclick=()=>{yatayKilit();const ham=hamKayit();if(ham&&!oku())yedekle(ham,'okunamayan');yeniOyun($('#fAd').value.trim()||'Osman',$('#fDevlet').value.trim()||'Osmanlı Beyliği',document.querySelector('[name=renk]:checked').value);kaydet();gir();
   modal('Beyliğin kuruldu','<p><b>Harita:</b> bir şehre dokun, ordunla yürü, kuşat.<br><b>Divan:</b> paşa tut, sadrazam ata, saray ve tophane yap.<br><b>Savaş:</b> sol çubukla atını sür, kılıçla vur, askerine emir ver.</p><p>Güçlenmek için önce eşkıya avla, asker topla, sonra İznik’e yürü.</p>',[['Başla',()=>{}]])};
 
 /* ---------- grafik ayarları ---------- */
@@ -1527,17 +1561,32 @@ joy.onpointermove=e=>{if(e.pointerId===jid)jh(e)};
 joy.onpointerup=joy.onpointercancel=()=>{jid=null;Savas.joy.x=Savas.joy.y=0;top_.style.transform=''};
 
 /* ---------- çizim döngüsü ---------- */
+/* yatay telefon: panel sağda, sahne panelin açık bıraktığı yere ortalanır */
+const alcak=matchMedia('(orientation:landscape) and (max-height:540px)');
 function boyut(){
   const w=tuval.clientWidth,h=tuval.clientHeight;if(!w||!h)return;G.renderer.setSize(w,h,false);
   for(const k of[Dunya.kam,Dunya.sKam,Savas.kam])if(k){k.aspect=w/h;k.updateProjectionMatrix()}
-  /* saray panelin üstünde kalsın */
-  const s=Dunya.sKam,p=$('#panel');if(s){if(mod==='saray'&&w<760&&!p.classList.contains('kapali'))s.setViewOffset(w,h,0,h*.19,w,h);else s.clearViewOffset()}
+  const p=$('#panel'),acik=!p.classList.contains('kapali')&&p.offsetWidth>0,yan=acik&&alcak.matches&&mod!=='savas'?p.offsetWidth/2:0;
+  for(const k of[Dunya.kam,Dunya.sKam])if(k){
+    if(yan)k.setViewOffset(w,h,yan,0,w,h);
+    else if(k===Dunya.sKam&&mod==='saray'&&w<760&&h>w&&acik)k.setViewOffset(w,h,0,h*.19,w,h); /* dikey: saray panelin üstünde kalsın */
+    else k.clearViewOffset()}
 }
+/* ---------- yalnız yatay: dikey dokunmatik ekranda oyun durur, yön kilidi denenir ---------- */
+const dikMi=matchMedia('(orientation:portrait) and (pointer:coarse)');
+async function yatayKilit(){
+  if(!matchMedia('(pointer:coarse)').matches)return true;
+  try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen({navigationUI:'hide'})}catch(e){}
+  try{await screen.orientation.lock('landscape');return true}catch(e){return false}
+}
+$('#kilitBtn').onclick=async()=>{$('#kilitNot').hidden=await yatayKilit()};
+dikMi.addEventListener('change',()=>{if(!dikMi.matches)return boyut();
+  parmak.clear();jid=null;Savas.joy.x=Savas.joy.y=0;top_.style.transform='';for(const k in Savas.tus)delete Savas.tus[k]});
 addEventListener('resize',boyut);
 const etiketler=C.map((c,i)=>{const b=document.createElement('button');b.textContent=c[0];b.onclick=()=>{if(!Dunya.yuruyor)sehirSec(i)};$('#etiketler').appendChild(b);return b});
 let once=performance.now();
 function dongu(an){
-  requestAnimationFrame(dongu);if(an-once<15)return;const ham=(an-once)/1000,dt=Math.min(.05,ham);once=an;
+  requestAnimationFrame(dongu);if(dikMi.matches){once=an;return}if(an-once<15)return;const ham=(an-once)/1000,dt=Math.min(.05,ham);once=an;
   if(!document.hidden&&G.Post.izle(ham)){grafikUygula();toast('Akıcılık için grafik ayarı düşürüldü.')}
   if(mod==='savas'){if(Savas.acik){Savas.guncelle(dt);G.Post.ciz(Savas.sahne,Savas.kam,dt)}}
   else if(mod==='saray'){Dunya.sarayGuncelle(dt);G.Post.ciz(Dunya.saray,Dunya.sKam,dt)}
