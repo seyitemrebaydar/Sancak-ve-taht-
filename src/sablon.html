@@ -22,8 +22,10 @@
   <div id="emirler"><button data-emir="hucum">Hücum</button><button data-emir="bekle">Bekle</button><button data-emir="takip">Takip et</button></div>
 </div>
 <div id="toast" role="status" hidden></div>
+<div id="kayitHata" role="alert" hidden>Oyun kaydedilemiyor: tarayıcı depolaması dolu ya da kapalı.</div>
 <div class="perde" id="giris" hidden><div class="kart">
   <h1>Sancak ve Taht</h1><p>Yıl 1300. Söğüt’te küçük bir beyliğin, birkaç yüz akçen ve büyük bir hayalin var.</p>
+  <p id="kayitUyari" role="alert" hidden>Kayıtlı oyun açılamadı: kayıt bozuk ya da daha yeni bir sürüme ait. Yeni devlet kurarsan eski kayıt yedeklenir.</p>
   <form id="yeniForm">
     <label>Hükümdar adı<input type="text" id="fAd" maxlength="18" value="Osman"></label>
     <label>Devletinin adı<input type="text" id="fDevlet" maxlength="28" value="Osmanlı Beyliği"></label>

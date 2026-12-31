@@ -12,8 +12,8 @@ def test(b):
         for i in sehirler(s, d):
             for k in s['sehir'][i]['g']:
                 s['sehir'][i]['g'][k] = 0
-    e = kopya(taban); e.pop('hazine', None); o.yukle(e); o.ay(); s = o.kayit()
-    ok(f'hazinesiz kayıtta {len(devletler)} devletin hazinesi oluştu', all(s['hazine'].get(d, -1) >= 0 for d in devletler))
+    e = kopya(taban); e.pop('surum'); e.pop('hazine'); o.yukle(e); o.ay(); s = o.kayit()
+    ok(f'ekonomi öncesi kayıtta {len(devletler)} devletin hazinesi oluştu', all(s['hazine'].get(d, -1) >= 0 for d in devletler))
     acik = [d for d in devletler if not s['hazine'][d] > 0]
     ok(f'başlangıçta her devletin bütçesi artıda {acik[:5]}', not acik)
     a = kopya(taban); bosalt(a, 'biz'); a['hazine'] = {'biz': 100}; o.yukle(a); o.ay(); s = o.kayit()

@@ -27,10 +27,20 @@ const unvan=()=>S.sehir[4].o==='ben'?'Padişah':toplamHakim()>=8?'Sultan':toplam
 const pasa=id=>S.pasalar.find(p=>p.id===id);
 const vezir=()=>pasa(S.vezir),serdar=()=>pasa(S.serdar);
 const tarih=()=>AY[S.ay%12]+' '+(1300+(S.ay/12|0));
-function kaydet(){try{localStorage.setItem('sancak-kayit',JSON.stringify(S))}catch(e){}}
+function kaydet(){let tamam=true;try{localStorage.setItem(KAYIT,JSON.stringify(S))}catch(e){tamam=false}$('#kayitHata').hidden=tamam}
 const sehirKur=c=>({o:c[3],g:c[3]==='ben'?garnizon(20):garnizon(BOY[c[4]],c[4]===5?3:0),vali:null});
 const iliskiKur=d=>({p:d==='biz'?-20:d==='germ'?-10:0,savas:false,ittifak:false,vasal:false});
-function oku(){try{const k=JSON.parse(localStorage.getItem('sancak-kayit'));if(!k||!k.sehir||k.sehir.length>C.length)return null;
+/* ---------- kayıt sürümü: biçim değişince KAYIT_SURUM artır, GOC'a adım ekle ---------- */
+const KAYIT='sancak-kayit',KAYIT_SURUM=2;
+/* GOC[n]: sürüm n kaydını n+1 yapar */
+const GOC={1:k=>{if(!k.kuyruk)k.kuyruk=[];if(!k.hazine)k.hazine={}}};
+const hamKayit=()=>{try{return localStorage.getItem(KAYIT)}catch(e){return null}};
+function yedekle(ham,ek){try{localStorage.setItem(KAYIT+'-yedek-'+ek,ham)}catch(e){}}
+/* bozuk ya da daha yeni sürümün kaydı null döner ve değiştirilmez */
+function oku(){try{const ham=hamKayit(),k=JSON.parse(ham);if(!k||!k.sehir||!k.iliski||k.sehir.length>C.length)return null;
+  let v=k.surum||1;if(v>KAYIT_SURUM)return null;
+  if(v<KAYIT_SURUM)yedekle(ham,'v'+v);
+  while(v<KAYIT_SURUM){GOC[v](k);k.surum=++v}
   for(let i=k.sehir.length;i<C.length;i++)k.sehir.push(sehirKur(C[i]));for(const d in D)if(!k.iliski[d])k.iliski[d]=iliskiKur(d);return k}catch(e){return null}}
 function gunluk(t){S.gunluk.unshift(tarih()+': '+t);S.gunluk.length=Math.min(S.gunluk.length,30)}
 function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,3800)}
@@ -41,7 +51,7 @@ function pasaUret(){
   p.maas=(p.savas+p.idare+p.dip)*3;p.bedel=p.maas*12;return p;
 }
 function yeniOyun(ad,devlet,rnk){
-  S={ad,devlet,renk:rnk,ay:0,akce:1800,konum:0,av:-1,sira:1,vezir:null,serdar:null,pasalar:[],yapi:{saray:1,kisla:1,pazar:0,sur:0,tophane:0},gunluk:[],kuyruk:[],zafer:false,
+  S={surum:KAYIT_SURUM,hazine:{},ad,devlet,renk:rnk,ay:0,akce:1800,konum:0,av:-1,sira:1,vezir:null,serdar:null,pasalar:[],yapi:{saray:1,kisla:1,pazar:0,sur:0,tophane:0},gunluk:[],kuyruk:[],zafer:false,
     ordu:Object.assign(bos(),{azap:30,yaya:20,okcu:18,akinci:8,sipahi:4}),havuz:{azap:30,yaya:20,okcu:20,akinci:10,sipahi:5,yeniceri:6,top:1},
     sehir:C.map(sehirKur),iliski:{}};
   for(const d in D)S.iliski[d]=iliskiKur(d);
@@ -82,7 +92,6 @@ const DEVLET_GELIR=75; /* şehir büyüklüğü başına aylık akçe */
 const devletGelir=d=>C.reduce((t,c,i)=>t+(S.sehir[i].o===d?c[4]*DEVLET_GELIR:0),0);
 function devletGider(d){let g=0;for(const a of[...devletSehir(d).map(s=>s.g),...S.kuyruk.filter(q=>q.d===d).map(q=>q.ordu)])for(const k in B)g+=(a[k]||0)*B[k].maas*.4;return Math.round(g)}
 function devletEkonomisi(){
-  if(!S.hazine)S.hazine={}; /* eski kayıt */
   for(const d in D){
     const sehirler=C.map((c,i)=>i).filter(i=>S.sehir[i].o===d);if(!sehirler.length)continue;
     const gelen=devletGelir(d);if(S.hazine[d]===undefined)S.hazine[d]=gelen*3;
@@ -278,12 +287,12 @@ $('#nav').onclick=e=>{const b=e.target.closest('button');if(!b||Dunya.yuruyor)re
 
 function anaMenu(){
   const k=oku();mod='menu';document.body.classList.add('menude');
-  $('#giris').hidden=false;$('#devam').hidden=!k;
+  $('#giris').hidden=false;$('#devam').hidden=!k;$('#kayitUyari').hidden=!!k||!hamKayit();
 }
 function gir(){$('#giris').hidden=true;document.body.classList.remove('menude');mod='harita';sekme='harita';sec=null;Dunya.orduKoy(S.konum);Dunya.odak(S.konum);ciz();sonrakiIs()}
 $('#devam').onclick=()=>{S=oku();gir()};
 $('#yeniForm').onsubmit=e=>{e.preventDefault()};
-$('#kurBtn').onclick=()=>{yeniOyun($('#fAd').value.trim()||'Osman',$('#fDevlet').value.trim()||'Osmanlı Beyliği',document.querySelector('[name=renk]:checked').value);kaydet();gir();
+$('#kurBtn').onclick=()=>{const ham=hamKayit();if(ham&&!oku())yedekle(ham,'okunamayan');yeniOyun($('#fAd').value.trim()||'Osman',$('#fDevlet').value.trim()||'Osmanlı Beyliği',document.querySelector('[name=renk]:checked').value);kaydet();gir();
   modal('Beyliğin kuruldu','<p><b>Harita:</b> bir şehre dokun, ordunla yürü, kuşat.<br><b>Divan:</b> paşa tut, sadrazam ata, saray ve tophane yap.<br><b>Savaş:</b> sol çubukla atını sür, kılıçla vur, askerine emir ver.</p><p>Güçlenmek için önce eşkıya avla, asker topla, sonra İznik’e yürü.</p>',[['Başla',()=>{}]])};
 
 /* ---------- grafik ayarları ---------- */
