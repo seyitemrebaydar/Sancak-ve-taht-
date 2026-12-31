@@ -77,12 +77,32 @@ function gelir(){
 }
 function gider(){let g=0;const a=[S.ordu,...benimSehir().map(i=>S.sehir[i].g)];a.forEach((o,n)=>{for(const k in B)g+=(o[k]||0)*B[k].maas*(n?.4:1)});
   for(const p of S.pasalar)if(p.isde)g+=p.maas;return Math.round(g)}
+/* ---------- rakip devlet ekonomisi: asker parayla alınır, hazine yetmezse alınamaz ---------- */
+const DEVLET_GELIR=75; /* şehir büyüklüğü başına aylık akçe */
+const devletGelir=d=>C.reduce((t,c,i)=>t+(S.sehir[i].o===d?c[4]*DEVLET_GELIR:0),0);
+function devletGider(d){let g=0;for(const a of[...devletSehir(d).map(s=>s.g),...S.kuyruk.filter(q=>q.d===d).map(q=>q.ordu)])for(const k in B)g+=(a[k]||0)*B[k].maas*.4;return Math.round(g)}
+function devletEkonomisi(){
+  if(!S.hazine)S.hazine={}; /* eski kayıt */
+  for(const d in D){
+    const sehirler=C.map((c,i)=>i).filter(i=>S.sehir[i].o===d);if(!sehirler.length)continue;
+    const gelen=devletGelir(d);if(S.hazine[d]===undefined)S.hazine[d]=gelen*3;
+    const harac=S.iliski[d].vasal?Math.min(sehirler.length*90,gelen/2):0,net=gelen-harac-devletGider(d);
+    let akce=S.hazine[d]+net;
+    if(akce<0){akce=0;for(const i of sehirler){const g=S.sehir[i].g;for(const t of TUR)g[t]=Math.floor((g[t]||0)*.9)}}
+    else if(net>0){
+      const alim=sehirler.flatMap(i=>{const g=S.sehir[i].g,tavan=garnizon(BOY[C[i][4]]*(1+S.ay/600));
+        return['azap','yaya','okcu','sipahi'].map(t=>({g,t,n:Math.min(Math.ceil(tavan[t]*.04),Math.max(0,tavan[t]-g[t]))}))});
+      for(let alindi=true;alindi;){alindi=false;for(const x of alim)if(x.n>0&&akce>=B[x.t].ucret){akce-=B[x.t].ucret;x.n--;x.g[x.t]++;alindi=true}}
+    }
+    S.hazine[d]=Math.round(akce);
+  }
+}
 function ayGecir(){
   S.ay++;S.akce+=gelir()-gider();
   if(S.akce<0){for(const k in B)if(k!=='top')S.ordu[k]=Math.floor(S.ordu[k]*.9);S.akce=0;gunluk('Hazine boş! Ulufe alamayan askerlerin bir kısmı dağıldı.')}
   const k=S.yapi.kisla,artis={azap:8+k*6,yaya:4+k*4,okcu:4+k*4,akinci:2+k*2,sipahi:1+k,yeniceri:k,top:.25};
   for(const t in artis)S.havuz[t]=Math.min(artis[t]*5,S.havuz[t]+artis[t]);
-  S.sehir.forEach((s,i)=>{if(s.o==='ben')return;const tavan=BOY[C[i][4]]*(1+S.ay/600);for(const t of['azap','yaya','okcu','sipahi']){const h=garnizon(tavan)[t];if(s.g[t]<h)s.g[t]=Math.min(h,s.g[t]+Math.ceil(h*.04))}});
+  devletEkonomisi();
   if(S.ay%6===0){S.pasalar=S.pasalar.filter(p=>p.isde);while(S.pasalar.filter(p=>!p.isde).length<4)S.pasalar.push(pasaUret())}
   /* yapay zekâ devletleri */
   if(Math.random()<.1&&S.ay>6){const a=Math.random()*C.length|0,s=S.sehir[a];if(s.o!=='ben'){const h=C.map((c,i)=>i).filter(i=>S.sehir[i].o!==s.o&&S.sehir[i].o!=='ben'&&i!==4&&mesafe(a,i)<2.2)[0];
