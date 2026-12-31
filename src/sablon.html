@@ -1,0 +1,47 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>{{dosya:stil/sayfa.css}}</style></head><body>
+<title>Sancak ve Taht</title>
+<meta name="claude:search" content="Türkçe 3B Osmanlı strateji ve savaş oyunu, Mount and Blade Warband tarzı. 1300 yılında beylik kurup Anadolu ve Balkan haritasında asker toplar, paşa ve sadrazam atar, diplomasi yapar, atla meydan savaşı ve toplu kuşatma yönetirsin.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus+SC&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<style>{{dosya:stil/oyun.css}}</style>
+<div id="oyun" lang="tr">
+<canvas id="tuval" aria-label="3B oyun sahnesi"></canvas>
+<div id="etiketler"></div>
+<div id="ust"><div><div id="unvan"></div><small id="devletAd"></small></div><div><div id="akce"></div><small id="ordusay"></small></div></div>
+<button id="dunyaBtn" hidden>Dünya</button>
+<div id="alt"><div id="panel"></div>
+<div id="nav"><button data-sekme="harita">Harita</button><button data-sekme="ordu">Ordu</button><button data-sekme="divan">Saray</button><button data-sekme="dip">Diplomasi</button><button id="ayBitir">Ayı bitir</button><button id="grafikBtn">Grafik</button><button id="menuBtn">Menü</button></div></div>
+<div id="savasHud" hidden>
+  <div id="skor"><span id="say0"></span><div class="cb"><b id="cubuk0"></b></div><div class="cb"><b id="cubuk1"></b></div><span id="say1"></span></div>
+  <div id="ustTus"><button id="kusBtn">Kuşbakışı</button><button id="taktikBtn">Taktik</button><button id="grafikBtn2">Grafik</button><button id="cekilBtn">Geri çekil</button></div>
+  <div id="taktik" hidden><h3>Savaş taktiği</h3><div id="taktikListe"></div><button id="baslaBtn">Savaşı başlat</button></div>
+  <div id="bildiri" role="status"></div>
+  <div id="joy" aria-label="Hareket çubuğu"><span></span></div>
+  <button id="vurBtn">Vur</button>
+  <div id="kcanDis" title="Canın"><b id="kcan"></b></div>
+  <div id="emirler"><button data-emir="hucum">Hücum</button><button data-emir="bekle">Bekle</button><button data-emir="takip">Takip et</button></div>
+</div>
+<div id="toast" role="status" hidden></div>
+<div class="perde" id="giris" hidden><div class="kart">
+  <h1>Sancak ve Taht</h1><p>Yıl 1300. Söğüt’te küçük bir beyliğin, birkaç yüz akçen ve büyük bir hayalin var.</p>
+  <form id="yeniForm">
+    <label>Hükümdar adı<input type="text" id="fAd" maxlength="18" value="Osman"></label>
+    <label>Devletinin adı<input type="text" id="fDevlet" maxlength="28" value="Osmanlı Beyliği"></label>
+    <div>Sancak rengi</div>
+    <div class="renkler"><input type="radio" name="renk" value="#c1272d" style="background:#c1272d" checked aria-label="Kırmızı"><input type="radio" name="renk" value="#118a5a" style="background:#118a5a" aria-label="Yeşil"><input type="radio" name="renk" value="#1d4fb8" style="background:#1d4fb8" aria-label="Mavi"><input type="radio" name="renk" value="#e8e4d8" style="background:#e8e4d8" aria-label="Beyaz"></div>
+    <div class="sira"><button type="button" id="kurBtn">Yeni devlet kur</button><button type="button" id="devam">Kayıtlı oyuna devam</button></div>
+  </form>
+</div></div>
+<div class="perde" id="modal" hidden><div class="kart"><h2 id="mBaslik"></h2><div id="mIcerik"></div><div class="sira" id="mDugme"></div></div></div>
+<div id="yukle">Harita çiziliyor…</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>{{dosya:js/gfx.js}}</script>
+<script>{{dosya:js/modeller.js}}</script>
+<script>{{dosya:js/kara.js}}</script>
+<script>{{dosya:js/post.js}}</script>
+<script>{{dosya:js/savas.js}}</script>
+<script>{{dosya:js/dunya.js}}</script>
+<script>{{dosya:js/oyun.js}}</script>
+
+</body></html>
