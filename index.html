@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="simge-192.png"><meta name="theme-color" content="#0a1530"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Sancak ve Taht</title>
 <meta name="claude:search" content="Türkçe 3B Osmanlı strateji ve savaş oyunu, Mount and Blade Warband tarzı. 1300 yılında beylik kurup Anadolu ve Balkan haritasında asker toplar, paşa ve sadrazam atar, diplomasi yapar, atla meydan savaşı ve toplu kuşatma yönetirsin.">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -88,11 +88,25 @@ input[type=text]{display:block;width:100%;box-sizing:border-box;margin:3px 0 10p
   #giris h1{font-size:24px;margin:0}#giris p{margin:2px 0;font-size:13px}
   #yeniForm{display:grid;grid-template-columns:1fr 1fr;column-gap:10px}#yeniForm>div{grid-column:1/-1}
   input[type=text]{margin-bottom:6px}.renkler{margin:2px 0 6px}
-  #skor{padding-block:4px}
-  #taktik{top:92px;width:min(360px,56%);max-height:calc(100% - 100px)}#taktikListe{grid-template-columns:1fr 1fr}#taktik h3{margin:0 0 4px;font-size:15px}
-  #joy{bottom:14px}#vurBtn{bottom:22px}
-  #emirler{left:calc(var(--sol) + 124px);right:calc(var(--sag) + 102px);bottom:10px}
-  #kcanDis{bottom:64px}#bildiri{font-size:20px;padding:8px 16px}
+  /* savaş: üstte tek şerit, emirler sağda sütun, orta alan açık */
+  #skor{position:absolute;left:var(--sol);width:34%;top:12px;padding:0;font-size:14px}
+  #ustTus{justify-content:flex-end;padding-top:4px}
+  #ustTus button{min-height:40px;padding:4px 10px;font-size:12px}
+  #taktik{top:50px;width:min(360px,56%);max-height:calc(100% - 58px)}#taktikListe{grid-template-columns:1fr 1fr}#taktik h3{margin:0 0 4px;font-size:15px}
+  #joy{width:96px;height:96px;bottom:12px}
+  #vurBtn{width:76px;height:76px;right:calc(var(--sag) + 10px);bottom:12px}
+  #emirler{left:auto;right:var(--sag);bottom:96px;width:96px;flex-direction:column;gap:6px}
+  #emirler button{flex:none;max-width:none;min-height:42px;padding:4px}
+  #kcanDis{bottom:12px}#bildiri{font-size:20px;padding:48px 16px 0}
+}
+/* çok kısa ekran (uygulama içinde açılınca ~300 px) */
+@media (orientation:landscape) and (max-height:340px){
+  #ust{min-height:34px;padding-block:1px}#ust small{display:none}
+  #alt{top:36px}#nav{padding-block:2px}#nav button{min-height:40px}
+  #dunyaBtn{top:40px}
+  #panel[data-s=ordu] h2{display:none}
+  .birlikler button{min-height:40px}.birlikler small{font-size:11px}
+  .perde{padding-block:4px}
 }
 </style>
 <div id="oyun" lang="tr">

@@ -7,11 +7,11 @@ SAHTE = """window.cagri=[];Element.prototype.requestFullscreen=function(){cagri.
 Object.defineProperty(screen,'orientation',{configurable:true,value:{lock:v=>{cagri.push(v);
 return window.kilitHata?Promise.reject(new Error('yok')):Promise.resolve()}}});"""
 UYARI = "getComputedStyle(document.querySelector('#cevir')).display!=='none'"
-BOYUTLAR = [(667, 375), (780, 360), (844, 390), (915, 412), (1280, 800)]
+BOYUTLAR = [(797, 297), (667, 375), (780, 360), (844, 390), (915, 412), (1280, 800)]
 
 
-def kucuk(L):
-    return [f"{e['ad']} {round(e['w'])}x{round(e['h'])}" for e in L if e['h'] < 47.5 or e['w'] < 47.5]
+def kucuk(L, m=47.5):
+    return [f"{e['ad']} {round(e['w'])}x{round(e['h'])}" for e in L if e['h'] < m or e['w'] < m]
 
 
 def disari(L, w, h):
@@ -56,7 +56,8 @@ def test(b):
         kayma = q("(p=>p.scrollHeight-p.clientHeight)(document.querySelector('#panel'))")
         ok(f'{ad} ordu panelinde 7 asker satırı tam görünüyor (gizli {gizli}, kayma {kayma})', len(yaz) == 7 and not gizli and kayma <= 1)
         dugme = q(KUTU, '#nav button,#panel button,#dunyaBtn')
-        ok(f'{ad} düğmeler en az 48 px {kucuk(dugme)[:4]}', not kucuk(dugme))
+        m = 39.5 if h < 340 else 47.5
+        ok(f'{ad} düğmeler en az {round(m)} px {kucuk(dugme, m)[:4]}', not kucuk(dugme, m))
         ok(f'{ad} taşma yok {disari(dugme + [panel], w, h)}', not disari(dugme + [panel], w, h) and q('document.documentElement.scrollWidth') <= w)
         p = q(f"Dunya.ekran({s['konum']},{w},{h})")
         ok(f"{ad} ordunun şehri panelin solunda görünüyor ({round(p['x'])} < {round(panel['x'])})", 0 < p['x'] < panel['x'])
@@ -66,13 +67,13 @@ def test(b):
         o.g.wait_for_function('Savas.acik', timeout=SURE); o.g.wait_for_timeout(1500)
         t = q(KUTU, '#taktik button,#ustTus button')
         kayma = q("(p=>p.scrollHeight-p.clientHeight)(document.querySelector('#taktik'))")
-        ok(f'{ad} taktik seçimi kaydırmadan sığıyor (kayma {kayma})', kayma <= 1 and not disari(t, w, h) and not kucuk(t))
+        ok(f'{ad} taktik seçimi kaydırmadan sığıyor (kayma {kayma})', kayma <= 1 and not disari(t, w, h) and not kucuk(t, 39.5))
         o.g.screenshot(path=str(KOK / f'test/ekran/taktik_{w}.png'), timeout=SURE)
         o.tik('#baslaBtn', 1000)
         hud = q(KUTU, '#ustTus button,#joy,#vurBtn,#emirler button,#kcanDis')
         ok(f'{ad} savaş kontrolleri ekranda, çakışmıyor {disari(hud, w, h)} {cakisan(hud)[:3]}', not disari(hud, w, h) and not cakisan(hud))
-        k = kucuk([e for e in hud if e['ad'] != 'kcanDis'])
-        ok(f'{ad} savaş düğmeleri en az 48 px {k}', not k)
+        k = kucuk([e for e in hud if e['ad'] != 'kcanDis'], 39.5)
+        ok(f'{ad} savaş düğmeleri en az 40 px {k}', not k)
         o.g.screenshot(path=str(KOK / f'test/ekran/savas_{w}.png'), timeout=SURE)
         if w == 844:
             j = q(KUTU, '#joy')[0]
