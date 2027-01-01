@@ -179,15 +179,6 @@ function asker(tip,takim,x,z,renk){
   return{tip,takim,x,z,y:yer(x,z),h:takim?0:Math.PI,can:B.can,tam:B.can,B,renk,baslik:B.baslik,silah:B.silah,kalkan:B.kalkan,atli:B.atli,kalkanRenk:renk,
     faz:Math.random()*6,yuru:0,vur:0,bekle:Math.random(),dus:0,olu:0,hedef:null,ara:Math.random()*.5,ev:{x,z},kacti:false,olcek:.97+Math.random()*.08};
 }
-function topYazisi(gr){
-  const cv=document.createElement('canvas');cv.width=1024;cv.height=256;const x=cv.getContext('2d');
-  x.clearRect(0,0,cv.width,cv.height);x.direction='rtl';x.textAlign='center';x.textBaseline='middle';
-  x.shadowColor='#8a5a12';x.shadowBlur=12;x.fillStyle='#f0c45b';x.font='bold 112px serif';
-  x.fillText('نصر من الله وفتح قريب',512,128);
-  const tx=new THREE.CanvasTexture(cv);tx.encoding=THREE.sRGBEncoding;tx.anisotropy=4;
-  const mat=new THREE.MeshBasicMaterial({map:tx,transparent:true,side:THREE.DoubleSide,depthWrite:false});
-  const decal=G.mesh(new THREE.PlaneGeometry(1.95,.48),mat,0,1.53,1.01,gr);decal.rotation.z=0;
-}
 function kanLekesi(x,z){
   if(!G.Post.ayar.kan)return;
   const geo=new THREE.CircleGeometry(.35+Math.random()*.45,12),mat=new THREE.MeshBasicMaterial({color:0x4b090d,transparent:true,opacity:.68,depthWrite:false,side:THREE.DoubleSide});
@@ -220,11 +211,7 @@ function baslat(c){
     for(let i=0;i<Math.min(ordu.top||0,8);i++){
       const x=(i%2?1:-1)*(5+(i>>1)*8),z=duvarZ!==null&&t===c.savunan?duvarZ+yon*14:z0+yon*14,y=yer(x,z),gr=new THREE.Group();
       gr.position.set(x,y,z);gr.rotation.y=t?0:Math.PI;sahne.add(gr);
-      G.mesh(G.model('kundak'+(G.Post.ayar.seviye==='yuksek'?'':'_az')),G.M.ahsapVC,0,0,0,gr);
-      const namlu=G.mesh(G.cyl(.48,.62,3.25,20),G.M.demir,0,1.45,.15,gr);namlu.rotation.x=Math.PI/2;
-      const agiz=G.mesh(G.cyl(.62,.62,.22,20),G.M.demir,0,1.45,1.78,gr);agiz.rotation.x=Math.PI/2;
-      const bilezik=G.mesh(G.cyl(.53,.53,.18,20),G.M.altin,0,1.45,.72,gr);bilezik.rotation.x=Math.PI/2;
-      topYazisi(gr);
+      G.sahinTopu(gr);
       toplar.push({takim:t,x,y,z,gr,dolum:2+i*.8+(t?2:0),can:120});
     }
   });

@@ -155,10 +155,11 @@ G.serp=(scene,geo,mat,yerler,golge=true)=>{
 };
 
 /* ---------- Asker modelleri (instancing) ---------- */
+const DESEN={yeniceri:G.lin('#a01c1c'),sipahi:G.lin('#23603a'),akinci:G.lin('#6a4226')};
 G.Kit=class{
   constructor(scene,cap){
     const M=G.M,kumas=M.kumas,v=G.vmat(.8),metal=M.demirVC;
-    const az=cap>20&&G.Post.ayar.seviye!=='yuksek';
+    const az=cap>20&&G.Post.ayar.seviye!=='yuksek',kumas2=M.kumas.clone();kumas2.side=THREE.DoubleSide;
     this.m={};
     const yap=(ad,mat,boya,kat=1)=>{const g=G.model(az&&G.MODEL[ad+'_az']?ad+'_az':ad),m=new THREE.InstancedMesh(g,mat,cap*kat);m.castShadow=true;m.frustumCulled=false;m.userData={boya,n:0};
       if(boya){const c=new THREE.Color(1,1,1);for(let i=0;i<cap*kat;i++)m.setColorAt(i,c)}m.count=0;scene.add(m);this.m[ad]=m};
@@ -168,6 +169,11 @@ G.Kit=class{
     for(const ad of['ten','mizrak','yay','h_bork','h_kulah','h_sarik','h_kalpak','h_kavuk','at'])yap(ad,v,false);
     for(const ad of['kilic','h_migfer','h_sorguc'])yap(ad,metal,false);
     yap('bacak',v,false,2);yap('atbacak',v,false,4);
+    /* tasarım donanımı (donanim.js) */
+    for(const ad of['yk','semer'])yap(ad,kumas2,true);
+    for(const ad of['yk_sirma','h_yeniceri','biyik','tufek','deri','sadak'])yap(ad,v,false);
+    const levha=metal.clone();levha.side=THREE.DoubleSide;levha.color.setRGB(1.35,1.35,1.4);
+    for(const ad of['zirh','h_sipahi','at_zirh'])yap(ad,levha,false);
     const iz=new THREE.InstancedMesh(new THREE.CircleGeometry(.55,8).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.32,depthWrite:false}),cap);
     iz.frustumCulled=false;iz.userData={n:0};iz.count=0;scene.add(iz);this.m.iz=iz;
     this.a=new THREE.Matrix4();this.b=new THREE.Matrix4();this.c=new THREE.Matrix4();
@@ -186,12 +192,18 @@ G.Kit=class{
       if(u.atli){this.ekle('at',this.a);
         for(let i=0;i<4;i++)this.ekle('atbacak',this.yerel(this.a,i%2?.24:-.24,1.05,i<2?.55:-.55,Math.sin(faz+(i<2?0:Math.PI)+(i%2)*.7)*.7*yur));
         ust.copy(this.yerel(this.a,0,.82+Math.abs(Math.sin(faz))*.09*yur,-.05))}
-      this.ekle('govde',ust,u.renk);this.ekle('ten',ust);this.ekle('h_'+u.baslik,ust);
+      /* oyuncunun askeri tasarım renginde; düşman kendi devlet renginde kalır */
+      const tip=u.tip,renk=u.takim===0&&DESEN[tip]||u.renk;
+      this.ekle('govde',ust,renk);this.ekle('ten',ust);
+      if(tip==='yeniceri'){this.ekle('h_yeniceri',ust);this.ekle('yk',ust,renk);for(const a of['yk_sirma','biyik','tufek'])this.ekle(a,ust)}
+      else{this.ekle(tip==='sipahi'&&!u.kahraman?'h_sipahi':'h_'+u.baslik,ust);
+        if(tip==='sipahi'){this.ekle('zirh',ust);this.ekle('at_zirh',this.a);this.ekle('semer',this.a,u.renk)}
+        else if(tip==='akinci'){this.ekle('deri',ust);this.ekle('sadak',ust);this.ekle('semer',this.a,u.renk)}}
       if(u.kaftan)this.ekle('kaftan',ust,u.renk);
       else for(const s of[-1,1])this.ekle('bacak',this.yerel(ust,s*(u.atli?.34:.13),.76,u.atli?.08:0,u.atli?-.45:Math.sin(faz)*.75*yur*s,u.atli?s*.3:0));
       const vur=u.vur>0?Math.sin(u.vur*Math.PI):0;
       const kol=this.yerel(ust,-.34,1.34,0,u.silah==='yay'?-1.35-vur*.15:-.15-vur*2.1+Math.sin(faz)*.25*yur);
-      this.ekle('kol',kol,u.renk);if(u.silah)this.ekle(u.silah,kol);
+      this.ekle('kol',kol,renk);if(u.silah)this.ekle(u.silah,kol);
       if(u.kalkan)this.ekle('kalkan',ust,u.kalkanRenk||beyaz);
     }
     for(const k in this.m){const m=this.m[k];m.count=m.userData.n;m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}
