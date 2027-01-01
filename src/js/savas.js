@@ -79,11 +79,16 @@ function taktikKarar(a,h,d){
 let dusmanZ=-40;
 const dere=x=>6+Math.sin(x*.045+cfg.tohum)*9;
 const dereUzak=(x,z)=>duvarZ===null?Math.abs(z-dere(x)):1e9;
+/* surun gerisindeki yerleşim: iç kale ve evler */
+let yapilar=[];
+const kaleZ=()=>duvarZ+(cfg.savunan===1?-36:46);
+const yerlesimde=(x,z)=>duvarZ!==null&&Math.abs(x)<52&&Math.abs(z-kaleZ())<17;
 function yer(x,z){
   const kenar=Math.max(0,(Math.abs(x)-55)/45,(Math.abs(z)-78)/45);
   let h=(G.fbm(x*.025+cfg.tohum,z*.025,4)-.47)*5;
   if(duvarZ!==null)h*=G.kis((Math.abs(z-duvarZ)-4)/22,0,1);
   h+=Math.min(kenar,1.2)*G.ridged(x*.022+cfg.tohum,z*.022,5)*54;
+  if(duvarZ!==null)h*=G.kis(Math.max(Math.abs(x)-48,Math.abs(z-kaleZ())-14)/10,0,1);
   const d=dereUzak(x,z);
   if(d<9&&Math.abs(x)<75){const k=G.kis((d-2.5)/6.5,0,1);h=-.9+(Math.max(h,0)+.9)*k*k*(3-2*k)}
   return h;
@@ -110,7 +115,7 @@ function parcaGuncelle(){
 }
 function bitkiKur(){
   const az=G.Post.ayar.seviye!=='yuksek',R=G.rng(31+cfg.tohum|0),v=G.ruzgarli(G.vmat(.9),.012),otM=G.ruzgarli(G.vmat(1),.22);
-  const nokta=(s0,s1,kos,n,gx=260,gz=280)=>{const L=[];let d=0;while(L.length<n&&d++<n*12){const x=(R()-.5)*gx,z=(R()-.5)*gz;if(dereUzak(x,z)<5.5||!kos(x,z))continue;const h=yer(x,z);if(h>20)continue;L.push({x,y:h-.05,z,s:s0+R()*(s1-s0),r:R()*6.3})}return L};
+  const nokta=(s0,s1,kos,n,gx=260,gz=280)=>{const L=[];let d=0;while(L.length<n&&d++<n*12){const x=(R()-.5)*gx,z=(R()-.5)*gz;if(dereUzak(x,z)<5.5||yerlesimde(x,z)||!kos(x,z))continue;const h=yer(x,z);if(h>20)continue;L.push({x,y:h-.05,z,s:s0+R()*(s1-s0),r:R()*6.3})}return L};
   const disarda=(x,z)=>(Math.abs(x)>43||Math.abs(z)>72)&&G.fbm(x*.05,z*.05,3)>.42;
   const cam=G.agac('cam',3,az),mese=G.agac('mese',11,az),mese2=G.agac('mese',29,az),cali=G.agac('cali',7,az);
   agacKart=new G.UzakAgac(sahne,[[cam,v],[mese,v],[mese2,v],[cali,v]]);
@@ -178,6 +183,39 @@ function surKur(){
     surlar.push({x,kapi,can,tam:can,gr,acik:false});
   }
 }
+/* taşlar ve renkli parçalar ayrı ayrı tek geometride birleşir: toplam iki çizim çağrısı */
+function kaleKur(){
+  const tas=[],renkli=[],Z=kaleZ(),on=cfg.savunan===1?1:-1; /* kapı sura bakar */
+  const bayrak=cfg.savunan===1?cfg.dusmanRenk:cfg.benimRenk,kiremit='#8c3b2a',ahsap='#54391f',koyu='#241c16';
+  const T=(g,x,y,z,ry=0)=>tas.push(G.p(g,'#ffffff',x,y,z,0,ry,0)),K=(g,renk,x,y,z,ry=0)=>renkli.push(G.p(g,renk,x,y,z,0,ry,0));
+  const mazgal=(x0,z0,x1,z1,h)=>{const n=Math.floor(Math.hypot(x1-x0,z1-z0)/2);for(let i=0;i<=n;i++)T(G.box(.9,.8,.9),x0+(x1-x0)*i/n,h+.4,z0+(z1-z0)*i/n)};
+  const kule=(x,z,r,h)=>{T(G.cyl(r,r*1.15,h,10),x,h/2,z);K(G.cone(r*1.3,r*1.4,10),kiremit,x,h+r*.7,z);
+    K(G.cyl(.06,.06,2.4,5),ahsap,x,h+r*1.4+1,z);K(G.box(1.3,.8,.06),bayrak,x+.68,h+r*1.4+1.7,z)};
+  /* iç kale: dört köşe kulesi, mazgallı duvarlar, kapı ve ana burç */
+  const W=13,D=7,H=4.4,zOn=Z+on*D,zArka=Z-on*D;
+  T(G.box(W*2,H,1.2),0,H/2,zArka);mazgal(-W,zArka,W,zArka,H);
+  for(const s of[-1,1]){T(G.box(1.2,H,D*2),s*W,H/2,Z);mazgal(s*W,Z-D,s*W,Z+D,H);
+    T(G.box(W-2,H,1.2),s*(W+2)/2,H/2,zOn);mazgal(s*2.6,zOn,s*W,zOn,H);
+    kule(s*W,zOn,1.8,6.2);kule(s*W,zArka,1.8,6.2)}
+  T(G.box(4,1.2,1.2),0,H-.6,zOn);K(G.box(4,H-1.2,.4),ahsap,0,(H-1.2)/2,zOn);
+  const bz=Z-on*1.5;
+  T(G.box(9,7.6,7),0,3.8,bz);for(const s of[-1,1]){mazgal(-4.5,bz+s*3.5,4.5,bz+s*3.5,7.6);mazgal(s*4.5,bz-3.5,s*4.5,bz+3.5,7.6)}
+  kule(0,bz,2.2,10.5);
+  K(G.box(1.8,2.8,.1),koyu,0,1.4,bz+on*3.55);
+  for(const x of[-3,3])for(const y of[3,5.6])K(G.box(.7,1.1,.1),koyu,x,y,bz+on*3.55);
+  yapilar=[];for(let x=-10;x<=10;x+=5)yapilar.push({x,z:Z,r:7.8});
+  /* kale çevresinde evler; aynı tohum aynı şehri verir */
+  const R=G.rng(57+cfg.tohum|0),sivalar=['#d8c8a8','#c9ad85','#e2d6c0','#b99a78'];
+  for(const s of[-1,1])for(let i=0;i<3;i++)for(let j=0;j<3;j++){
+    const x=s*(20+i*10+(R()-.5)*3),z=Z+(j-1)*9.5+(R()-.5)*2,en=4+R()*2,boy=3.6+R()*1.4,y=2.4+R()*1.2,ry=(R()-.5)*.35;
+    K(G.box(en,y,boy),sivalar[R()*sivalar.length|0],x,y/2,z,ry);
+    const cati=G.cone(1,1.9,4);cati.rotateY(Math.PI/4);cati.scale(en*.82,1,boy*.82);
+    K(cati,R()<.7?kiremit:'#6e4a34',x,y+.95,z,ry);
+    K(G.box(1,1.6,.1),koyu,x+Math.sin(ry)*on*(boy/2+.03),.8,z+Math.cos(ry)*on*(boy/2+.03),ry);
+    yapilar.push({x,z,r:Math.max(en,boy)*.55});
+  }
+  for(const[L,mat]of[[tas,G.M.tas],[renkli,G.vmat(.85)]]){const m=G.mesh(G.merge(L),mat,0,0,0,sahne);m.name='yerlesim'}
+}
 function surVur(s,d){
   if(s.acik)return;s.can-=d;
   if(s.can<=0){s.acik=true;
@@ -223,7 +261,7 @@ function baslat(c){
   askerler=[];toplar=[];surlar=[];bitki=[];parcalar=[];oklar=[];enkaz=[];kanIzleri=[];enkazHavuz=[];kanSira=0;
   sahne=G.sahne(Object.assign({golge:55,ortam:{duz:[70,300],yog:.013,dusus:.22,uzak:230,ao:1.6}},VAKIT[G.Post.ayar.vakit]||VAKIT.ogle));
   kam=new THREE.PerspectiveCamera(58,1,.5,800);
-  araziKur();bitkiKur();suKur();if(duvarZ!==null)surKur();
+  araziKur();bitkiKur();suKur();yapilar=[];if(duvarZ!==null){surKur();kaleKur()}
   duman=new G.Parcacik(sahne,1400,false);ates=new G.Parcacik(sahne,700,true);
   const toplam=a=>Object.keys(G.BIRIM).reduce((s,k)=>s+(k==='top'?0:a[k]||0),0);
   const sinir=G.Post.Q.asker;olcek=Math.max(1,toplam(c.benim)/sinir,toplam(c.dusman)/sinir);
@@ -286,6 +324,7 @@ function ilerle(a,tx,tz,dt,hizK=1){
   const v=a.B.hiz*hizK*(a.kahraman?1.25:1),ad=Math.min(d,v*dt);
   let nx=a.x+dx/d*ad,nz=a.z+dz/d*ad;
   if(duvarZ!==null){const taraf=Math.sign(a.z-duvarZ)||1;if((nz-duvarZ)*taraf<1.4){const s=segment(nx);if(!s.acik){nz=duvarZ+taraf*1.4}else if(Math.abs(nx-s.x)>2.4)nx=s.x+Math.sign(nx-s.x)*2.4}}
+  for(const y of yapilar){const px=nx-y.x,pz=nz-y.z,u=Math.hypot(px,pz);if(u<y.r&&u>.01){nx=y.x+px/u*y.r;nz=y.z+pz/u*y.r}}
   a.x=G.kis(nx,-64,64);a.z=G.kis(nz,-86,86);
   let f=Math.atan2(dx,dz)-a.h;f=Math.atan2(Math.sin(f),Math.cos(f));a.h+=f*Math.min(1,dt*8);
   a.yuru=Math.min(1,a.yuru+dt*5);a.faz+=ad*(a.atli?1.5:3.2);
