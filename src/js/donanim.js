@@ -74,11 +74,12 @@ function yaziMalzemesi(){
   x.strokeStyle='#e2b340';x.lineWidth=7;x.strokeRect(-350,-100,700,200);
   x.font='bold 150px serif';x.fillStyle='#ffd978';x.shadowColor='#6a4208';x.shadowBlur=8;x.fillText('الله أكبر',0,6);
   const tx=new THREE.CanvasTexture(cv);tx.encoding=THREE.sRGBEncoding;tx.anisotropy=4;
-  return yazi=new THREE.MeshStandardMaterial({map:tx,transparent:true,alphaTest:.25,metalness:.6,roughness:.35,emissive:0x4a3008,emissiveMap:tx,polygonOffset:true,polygonOffsetFactor:-2});
+  yazi=new THREE.MeshStandardMaterial({map:tx,transparent:true,alphaTest:.25,metalness:.6,roughness:.35,emissive:0x4a3008,emissiveMap:tx,polygonOffset:true,polygonOffsetFactor:-2});
+  yazi.userData.kalici=true;return yazi;
 }
 /* yerel eksen: namlu +z yönünde, ağız z=+2 */
 G.sahinTopu=gr=>{
-  if(!tunc){tunc=G.M.tunc.clone();tunc.color.setRGB(.34,.27,.18);tunc.side=THREE.DoubleSide}
+  if(!tunc){tunc=G.M.tunc.clone();tunc.color.setRGB(.34,.27,.18);tunc.side=THREE.DoubleSide;tunc.userData.kalici=true}
   const namlu=new THREE.Group();namlu.position.set(0,1.62,0);gr.add(namlu);
   G.mesh(G.model('top_namlu'),tunc,0,0,0,namlu);G.mesh(G.model('top_bant'),G.M.altin,0,0,0,namlu);
   for(const a of[Math.PI/2,-Math.PI/2]){ /* sağ ve sol yüz */

@@ -85,10 +85,11 @@ G.gok=(ust,ufuk,alt)=>{
     uniforms:{a:{value:G.lin(ust)},b:{value:G.lin(ufuk)},c:{value:G.lin(alt)}},
     vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader:'uniform vec3 a,b,c;varying vec3 p;void main(){float h=normalize(p).y;vec3 k=h>0.?mix(b,a,pow(h,.55)):mix(b,c,min(-h*4.,1.));gl_FragColor=vec4(k,1.);\n#include <encodings_fragment>\n}'})));
-  return new THREE.PMREMGenerator(G.renderer).fromScene(s).texture;
+  const uretec=new THREE.PMREMGenerator(G.renderer),hedef=uretec.fromScene(s);uretec.dispose();
+  s.traverse(o=>{o.geometry&&o.geometry.dispose();o.material&&o.material.dispose()});return hedef;
 };
 G.sahne=(o)=>{
-  const s=new THREE.Scene();s.environment=G.gok(o.ust,o.ufuk,o.alt);s.background=G.lin(o.ufuk);
+  const s=new THREE.Scene();s.userData.cevre=G.gok(o.ust,o.ufuk,o.alt);s.environment=s.userData.cevre.texture;s.background=G.lin(o.ufuk);
   /* hacimsel sis ve AO ayarları */
   s.userData.ortam=Object.assign({yog:.008,taban:0,dusus:.1,uzak:240,gunes:.55,ao:1.6},o.ortam,{lin:G.lin(o.ufuk),ham:new THREE.Color(o.ufuk),renk:G.lin(o.ufuk).multiplyScalar(o.ortam&&o.ortam.ortam!==undefined?o.ortam.ortam:.55)});
   s.add(new THREE.HemisphereLight(o.ust,0x3a2e20,o.hemi??.35));
@@ -98,20 +99,24 @@ G.sahne=(o)=>{
 };
 
 /* ---------- Parçacık simülasyonu ---------- */
+const PARCA={x:0,y:0,z:0,vx:0,vy:0,vz:0,omur:1,b0:1,b1:2,r:1,g:1,b:1,a:.8,cek:0,sur:.5,t:0};
 G.Parcacik=class{
   constructor(scene,max,katki){
-    this.max=max;this.d=[];this.g=new THREE.BufferGeometry();
+    this.max=max;this.d=[];this.bos=[];this.tmp={};this.g=new THREE.BufferGeometry();
     for(const[k,n]of[['position',3],['renk',3],['boy',1],['alfa',1]]){const a=new THREE.BufferAttribute(new Float32Array(max*n),n);a.setUsage(THREE.DynamicDrawUsage);this.g.setAttribute(k,a)}
     this.m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:katki?THREE.AdditiveBlending:THREE.NormalBlending,uniforms:{olcek:{value:500},us:{value:2.2}},
       vertexShader:'attribute vec3 renk;attribute float boy,alfa;uniform float olcek;varying vec3 r;varying float a;void main(){r=renk;a=alfa;vec4 mv=modelViewMatrix*vec4(position,1.);gl_PointSize=min(boy*olcek/-mv.z,220.);gl_Position=projectionMatrix*mv;}',
       fragmentShader:'uniform float us;varying vec3 r;varying float a;float h(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}void main(){vec2 q=gl_PointCoord-.5;float d=length(q);if(d>.5)discard;vec2 c=gl_PointCoord*5.;vec2 i=floor(c),f=fract(c);float n=mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);gl_FragColor=vec4(pow(r*(.85+.3*n),vec3(us)),a*smoothstep(.5,.08,d)*(.65+.5*n));}'});
     const p=new THREE.Points(this.g,this.m);p.frustumCulled=false;scene.add(p);
   }
-  at(o){if(Math.random()>G.Post.Q.parca)return;if(this.d.length>=this.max)this.d.shift();this.d.push(Object.assign({x:0,y:0,z:0,vx:0,vy:0,vz:0,omur:1,b0:1,b1:2,r:1,g:1,b:1,a:.8,cek:0,sur:.5,t:0},o))}
-  patla(x,y,z,n,o){for(let i=0;i<n;i++){const r=()=>Math.random()*2-1;this.at(Object.assign({},o,{x:x+r()*(o.yay||.5),y:y+r()*(o.yay||.5)*.5,z:z+r()*(o.yay||.5),vx:r()*o.hiz+(o.ix||0),vy:Math.random()*o.hiz+(o.iy||0),vz:r()*o.hiz+(o.iz||0),omur:o.omur*(.6+Math.random()*.8)}))}}
+  /* parçacık nesneleri yeniden kullanılır */
+  at(o){if(Math.random()>G.Post.Q.parca)return;const q=this.d.length>=this.max?this.d.shift():this.bos.pop()||{};this.d.push(Object.assign(q,PARCA,o))}
+  patla(x,y,z,n,o){for(let i=0;i<n;i++){const r=()=>Math.random()*2-1,t=Object.assign(this.tmp,PARCA,o);
+    t.x=x+r()*(o.yay||.5);t.y=y+r()*(o.yay||.5)*.5;t.z=z+r()*(o.yay||.5);t.vx=r()*o.hiz+(o.ix||0);t.vy=Math.random()*o.hiz+(o.iy||0);t.vz=r()*o.hiz+(o.iz||0);
+    t.omur=o.omur*(.6+Math.random()*.8);this.at(t)}}
   adim(dt,yer){
     const A=this.g.attributes;let n=0;
-    for(const p of this.d){p.t+=dt;if(p.t>=p.omur)continue;
+    for(const p of this.d){p.t+=dt;if(p.t>=p.omur){this.bos.push(p);continue}
       const s=Math.max(0,1-p.sur*dt);p.vx=p.vx*s+.35*dt*p.sur;p.vz*=s;p.vy=p.vy*s-p.cek*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;
       if(yer&&p.cek>0){const h=yer(p.x,p.z);if(p.y<h){p.y=h;p.vy*=-.35;p.vx*=.6;p.vz*=.6}}
       const k=p.t/p.omur;const i=n*3,P=A.position.array,C=A.renk.array;P[i]=p.x;P[i+1]=p.y;P[i+2]=p.z;C[i]=p.r;C[i+1]=p.g;C[i+2]=p.b;A.boy.array[n]=p.b0+(p.b1-p.b0)*k;A.alfa.array[n]=p.a*Math.min(1,k*8)*(1-k);this.d[n++]=p}
