@@ -186,10 +186,20 @@ G.Kit=class{
   }
   ekle(ad,mx,renk){const m=this.m[ad],n=m.userData.n;if(n>=m.instanceMatrix.count)return;m.setMatrixAt(n,mx);if(m.userData.boya)m.setColorAt(n,renk);m.userData.n++}
   yerel(ust,x,y,z,rx=0,rz=0){this.e.set(rx,0,rz);this.q.setFromEuler(this.e);this.b.compose(this.v.set(x,y,z),this.q,this.s.set(1,1,1));return this.c.multiplyMatrices(ust,this.b)}
-  ciz(liste){
+  /* kam verilirse: görüş dışındakiler çizilmez, uzaktakiler tek dörtgen olur */
+  ciz(liste,kam){
     for(const k in this.m)this.m[k].userData.n=0;
+    const uzak=kam&&this.uzak,sinir=this.sinir||45;let F=null;
+    if(kam){kam.updateMatrixWorld();F=this.F||(this.F=new THREE.Frustum());F.setFromProjectionMatrix(this.c.multiplyMatrices(kam.projectionMatrix,kam.matrixWorldInverse))}
+    this.cizilen=0;if(uzak)uzak.sifirla();
     const beyaz=new THREE.Color(.75,.7,.6),ust=new THREE.Matrix4();
+    const kure=this.kure||(this.kure=new THREE.Sphere(new THREE.Vector3(),5));
     for(const u of liste){
+      if(F){kure.center.set(u.x,u.y+1.5,u.z);if(!F.intersectsSphere(kure))continue; /* pay: gölgesi görünenler kalsın */
+        if(uzak&&!u.olu&&!u.kahraman){const d=Math.hypot(u.x-kam.position.x,u.y-kam.position.y,u.z-kam.position.z);
+          u.uzakta=u.uzakta?d>sinir-3:d>sinir+3; /* eşikte gidip gelmesin */
+          if(u.uzakta&&uzak.ekle(u,kam)){this.b.makeScale(u.atli?1.2:1,1,u.atli?2:1).setPosition(u.x,u.y+.07,u.z);this.ekle('iz',this.b);continue}}}
+      this.cizilen++;
       this.e.set(-(u.dus||0)*1.5,u.h||0,0);this.q.setFromEuler(this.e);const o=u.olcek||1;
       if(!G.Post.Q.golge&&!u.dus){this.b.makeScale(u.atli?o*1.2:o,1,u.atli?o*2:o).setPosition(u.x,u.y+.07,u.z);this.ekle('iz',this.b)}
       this.a.compose(this.v.set(u.x,u.y,u.z),this.q,this.s.set(o,o,o));
@@ -212,6 +222,7 @@ G.Kit=class{
       if(u.kalkan)this.ekle('kalkan',ust,u.kalkanRenk||beyaz);
     }
     for(const k in this.m){const m=this.m[k];m.count=m.userData.n;m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}
+    if(uzak)uzak.bitir();
   }
 };
 G.BIRIM={

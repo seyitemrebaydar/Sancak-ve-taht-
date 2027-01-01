@@ -24,5 +24,14 @@ def test(b):
     n = q("()=>{let n=0;Savas.sahne.children.forEach(m=>{if(m.isMesh&&!m.isInstancedMesh&&m.geometry.type==='BoxGeometry')n++});return n}")
     ok(f'kuşatmada enkaz havuzu sınırlı ({n} parça)', 0 <= n <= 120)
 
+    q(KUR, [False, 4]); q(OYNA, 20)
+    r = q('''()=>{let kart=0,agac=0,gorunen=0;Savas.sahne.traverse(m=>{const h=m.geometry&&m.geometry.attributes.aHucre;if(h&&m.visible)kart+=m.count;
+      if(m.isInstancedMesh&&m.userData.tam!==undefined&&m.frustumCulled)agac++});return{kart,agac}}''')
+    ok(f'uzak askerler dörtgen olarak çiziliyor, arazi parçalara bölündü {r}', r['kart'] > 20 and r['agac'] > 30)
+
+    r = q('''()=>{const s=new THREE.Scene(),k=new G.Kit(s,2),c=new THREE.PerspectiveCamera(60,2,1,500);c.position.set(0,5,20);c.lookAt(0,1,0);
+      const u=z=>({tip:'azap',takim:0,renk:new THREE.Color('#c1272d'),x:0,y:0,z,h:0,dus:0,yuru:0,faz:0,vur:0,olcek:1,baslik:'kulah',silah:'kilic'});k.ciz([u(0),u(80)],c);return k.cizilen}''')
+    ok(f'kameranın arkasındaki asker çizilmiyor ({r}/2 çizildi)', r == 1)
+
 
 calistir(test)

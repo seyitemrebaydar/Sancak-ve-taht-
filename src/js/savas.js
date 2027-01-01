@@ -103,15 +103,30 @@ function araziKur(){
   g.setAttribute('color',new THREE.BufferAttribute(c,3));
   zeminMesh=new THREE.Mesh(g,G.M.zemin);zeminMesh.receiveShadow=true;sahne.add(zeminMesh);
 }
+let parcalar=[],agacKart=null;
+function parcaGuncelle(){
+  for(const q of parcalar){const uzakta=Math.hypot(q.x-kam.position.x,q.z-kam.position.z)-q.r*.5>(q.uzakta?70:80);
+    q.uzakta=uzakta;q.m.visible=!uzakta;q.kart.visible=uzakta;q.kart.count=q.m.count}
+}
 function bitkiKur(){
   const az=G.Post.ayar.seviye!=='yuksek',R=G.rng(31+cfg.tohum|0),v=G.ruzgarli(G.vmat(.9),.012),otM=G.ruzgarli(G.vmat(1),.22);
   const nokta=(s0,s1,kos,n,gx=260,gz=280)=>{const L=[];let d=0;while(L.length<n&&d++<n*12){const x=(R()-.5)*gx,z=(R()-.5)*gz;if(dereUzak(x,z)<5.5||!kos(x,z))continue;const h=yer(x,z);if(h>20)continue;L.push({x,y:h-.05,z,s:s0+R()*(s1-s0),r:R()*6.3})}return L};
   const disarda=(x,z)=>(Math.abs(x)>43||Math.abs(z)>72)&&G.fbm(x*.05,z*.05,3)>.42;
-  const ekle=(geo,mat,L,golge)=>bitki.push(G.serp(sahne,geo,mat,L,golge));
-  ekle(G.agac('cam',3,az),v,nokta(.9,1.9,disarda,290,220,240));
-  ekle(G.agac('mese',11,az),v,nokta(.8,1.4,disarda,120,200,230));
-  ekle(G.agac('mese',29,az),v,nokta(.7,1.3,disarda,100,200,230));
-  ekle(G.agac('cali',7,az),v,nokta(.5,1.2,(x,z)=>Math.abs(x)>30||Math.abs(z)>62,280,180,200));
+  const cam=G.agac('cam',3,az),mese=G.agac('mese',11,az),mese2=G.agac('mese',29,az),cali=G.agac('cali',7,az);
+  agacKart=new G.UzakAgac(sahne,[[cam,v],[mese,v],[mese2,v],[cali,v]]);
+  /* her katman karelere bölünür: görüş dışındaki kare çizilmez, uzaktaki ağaç karesi dörtgene döner */
+  const ekle=(geo,mat,L,golge)=>{const kare=new Map();for(const p of L){const k=Math.floor(p.x/110)+'_'+Math.floor(p.z/110);if(!kare.has(k))kare.set(k,[]);kare.get(k).push(p)}
+    geo.computeBoundingSphere();
+    for(const P of kare.values()){
+      const g=new THREE.BufferGeometry();for(const a in geo.attributes)g.setAttribute(a,geo.attributes[a]);g.setIndex(geo.index);
+      const k=new THREE.Box3();for(const p of P)k.expandByPoint(new THREE.Vector3(p.x,p.y,p.z));
+      const s=k.getBoundingSphere(new THREE.Sphere());s.radius+=(geo.boundingSphere.radius+geo.boundingSphere.center.length())*Math.max(...P.map(p=>p.s));g.boundingSphere=s;
+      const m=G.serp(sahne,g,mat,P,golge);m.frustumCulled=true;bitki.push(m);
+      if(agacKart.tur.has(geo)){const kart=agacKart.parca(geo,P);kart.geometry.boundingSphere=s.clone();kart.frustumCulled=true;parcalar.push({m,kart,x:s.center.x,z:s.center.z,r:s.radius})}}};
+  ekle(cam,v,nokta(.9,1.9,disarda,290,220,240));
+  ekle(mese,v,nokta(.8,1.4,disarda,120,200,230));
+  ekle(mese2,v,nokta(.7,1.3,disarda,100,200,230));
+  ekle(cali,v,nokta(.5,1.2,(x,z)=>Math.abs(x)>30||Math.abs(z)>62,280,180,200));
   ekle(G.ot(),otM,nokta(.8,1.6,(x,z)=>G.fbm(x*.07,z*.07,2)>.3,8500,130,170),false);
   for(const[renk,t]of[['#d2342a',0],['#f0c63a',17],['#eeeade',41]])ekle(G.cicek(renk),otM,nokta(.8,1.3,(x,z)=>G.fbm(x*.09+t,z*.09,2)>.56,330,120,160),false);
   const kayaG=new THREE.IcosahedronGeometry(1,1);
@@ -205,7 +220,7 @@ function baslat(c){
   cfg=c;bitti=false;sure=0;emir='bekle';kus=false;yaw=Math.PI;egim=.34;bitisBekle=0;bas=false;
   duvarZ=c.kusatma?(c.savunan===1?-24:26):null;
   hazirlik=true;hilal=false;hilalT=0;dusmanZ=-40;
-  askerler=[];toplar=[];surlar=[];bitki=[];oklar=[];enkaz=[];kanIzleri=[];enkazHavuz=[];kanSira=0;
+  askerler=[];toplar=[];surlar=[];bitki=[];parcalar=[];oklar=[];enkaz=[];kanIzleri=[];enkazHavuz=[];kanSira=0;
   sahne=G.sahne({ust:'#4f7fc0',ufuk:'#d9c3a4',alt:'#6b5a44',guc:2.1,golge:55,ortam:{duz:[70,300],yog:.013,dusus:.22,uzak:230,ao:1.6}});
   kam=new THREE.PerspectiveCamera(58,1,.5,800);
   araziKur();bitkiKur();suKur();if(duvarZ!==null)surKur();
@@ -243,7 +258,9 @@ function baslat(c){
   benimZ=duvarZ!==null?(c.savunan===0?duvarZ+9:36):46;taktik=savunma()?'savun':'genel';emir='taktik';dizil();
   $('#savasHud').hidden=false;document.querySelectorAll('[data-emir]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.emir===emir));
   bt=0;$('#bildiri').textContent='';
-  kurulu=true;kamera(1);
+  kit.sinir={dusuk:36,orta:45,yuksek:62}[G.Post.ayar.seviye]||45;
+  kit.uzak=new G.UzakAsker(sahne,askerler);
+  kurulu=true;kamera(1);kit.ciz(askerler,kam);parcaGuncelle();
 }
 const canli=a=>!a.olu&&!a.kacti;
 const canSay=t=>askerler.reduce((n,a)=>n+(a.takim===t&&canli(a)?1:0),0);
@@ -296,7 +313,7 @@ function komsu(x,z,f){const i=(x+200)>>2,j=(z+200)>>2;for(let a=i-1;a<=i+1;a++)f
 const tus={},joy={x:0,y:0};
 function guncelle(dt){
   if(!kurulu)return;
-  if(hazirlik){G.zaman.value+=dt;cevre(dt);duman.adim(dt,yer);ates.adim(dt,yer);kit.ciz(askerler);kamera(dt);
+  if(hazirlik){G.zaman.value+=dt;cevre(dt);duman.adim(dt,yer);ates.adim(dt,yer);kamera(dt);kit.ciz(askerler,kam);parcaGuncelle();
     $('#say0').textContent=Math.round(canSay(0)*olcek);$('#say1').textContent=Math.round(canSay(1)*olcek);$('#cubuk0').style.width=$('#cubuk1').style.width=$('#kcan').style.width='100%';return}
   if(taktik==='turan'&&emir==='taktik'){
     let t=0,n=0;for(const a of askerler)if(a.takim===1&&canli(a)){t+=a.z;n++}if(n)dusmanZ=t/n;
@@ -379,8 +396,8 @@ function guncelle(dt){
   okMesh.count=n;okMesh.instanceMatrix.needsUpdate=true;gulleMesh.count=ng;gulleMesh.instanceMatrix.needsUpdate=true;
   cevre(dt);
   duman.adim(dt,yer);ates.adim(dt,yer);
-  kit.ciz(askerler.filter(a=>!a.kacti&&a.olu<14));
   kamera(dt);
+  kit.ciz(askerler.filter(a=>!a.kacti&&a.olu<14),kam);parcaGuncelle();
   const s0=canSay(0),s1=canSay(1);
   $('#say0').textContent=Math.round(s0*olcek);$('#say1').textContent=Math.round(s1*olcek);
   $('#cubuk0').style.width=(100*s0/bas[0])+'%';$('#cubuk1').style.width=(100*s1/bas[1])+'%';
@@ -441,7 +458,7 @@ function sahneSil(){
 }
 function kapat(){
   kurulu=false;$('#savasHud').hidden=true;for(const k in tus)delete tus[k];joy.x=joy.y=0;
-  if(sahne)sahneSil();sahne=null;oklar.length&&okHavuz.push(...oklar);oklar=[];enkaz=[];kanIzleri=[];enkazHavuz=[];askerler=[];
+  if(sahne){kit.uzak&&kit.uzak.sil();agacKart&&agacKart.sil();sahneSil()}sahne=null;parcalar=[];agacKart=null;oklar.length&&okHavuz.push(...oklar);oklar=[];enkaz=[];kanIzleri=[];enkazHavuz=[];askerler=[];
 }
 function dondur(dx,dy){yaw-=dx*.006;egim=G.kis(egim+dy*.004,.08,1.1)}
 function emirVer(e){if(hazirlik)basla();emir=e;sesAc();if(e==='bekle')askerler.forEach(a=>{if(a.takim===0){a.ev.x=a.x;a.ev.z=a.z}});bildir({hucum:'HÜCUM!',bekle:'Yerinizde durun!',takip:'Beni takip edin!'}[e]);gum(500,.5,.25)}
