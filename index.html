@@ -241,6 +241,7 @@ G.sahne=(o)=>{
   s.add(new THREE.HemisphereLight(o.ust,0x3a2e20,o.hemi??.35));
   const l=new THREE.DirectionalLight(o.gunes??0xffe0b0,o.guc??2);l.castShadow=true;l.shadow.mapSize.set(2048,2048);l.shadow.bias=-.0006;l.shadow.normalBias=.05;
   const k=o.golge||60;Object.assign(l.shadow.camera,{left:-k,right:k,top:k,bottom:-k,near:1,far:300});
+  s.userData.gunesYon=new THREE.Vector3(...(o.yon||[55,70,25]));l.position.copy(s.userData.gunesYon);
   s.add(l,l.target);s.userData.gunes=l;return s;
 };
 
@@ -492,23 +493,24 @@ G.Post=(()=>{
     orta:{ad:'Orta',olcek:1.15,golge:1024,asker:90,bitki:.85,parca:.9,ao:true,gi:true,sis:true,bol:1,N:8,adim:12},
     yuksek:{ad:'Yüksek (güçlü cihaz)',olcek:1.5,golge:2048,asker:130,bitki:1,parca:1,ao:true,gi:true,sis:true,bol:1,N:14,adim:22}};
   const ilk=matchMedia('(pointer:coarse)').matches?'dusuk':'orta';
-  const ayar={seviye:ilk,oto:true,ao:SEVIYE[ilk].ao,gi:SEVIYE[ilk].gi,sis:SEVIYE[ilk].sis,normal:true,puruz:true,kan:true};
+  const ayar={seviye:ilk,oto:true,ao:SEVIYE[ilk].ao,gi:SEVIYE[ilk].gi,sis:SEVIYE[ilk].sis,normal:true,puruz:true,kan:true,vakit:'ogle'};
   try{Object.assign(ayar,JSON.parse(localStorage.getItem('sancak-grafik3'))||{})}catch(e){}
   if(!SEVIYE[ayar.seviye])ayar.seviye=ilk;
   if(typeof ayar.kan!=='boolean')ayar.kan=true;
+  if(typeof ayar.golge!=='boolean')ayar.golge=SEVIYE[ayar.seviye].golge>0;
   let dinamik=1;
   const q_=()=>SEVIYE[ayar.seviye];
   const dogrudan=()=>!(ayar.ao||ayar.gi||ayar.sis);
-  function sec(sv){ayar.seviye=sv;const s=SEVIYE[sv];ayar.ao=s.ao;ayar.gi=s.gi;ayar.sis=s.sis}
+  function sec(sv){ayar.seviye=sv;const s=SEVIYE[sv];ayar.ao=s.ao;ayar.gi=s.gi;ayar.sis=s.sis;ayar.golge=s.golge>0}
   /* seçili seviyeyi sahnelere uygular */
   function uygula(sahneler){
-    const R=G.renderer,Q=q_(),d=dogrudan();
+    const R=G.renderer,Q=q_(),d=dogrudan(),gb=ayar.golge?Q.golge||512:0;
     R.setPixelRatio(Math.min(devicePixelRatio||1,Q.olcek)*dinamik);
     R.toneMapping=d?THREE.ACESFilmicToneMapping:THREE.NoToneMapping;R.outputEncoding=d?THREE.sRGBEncoding:THREE.LinearEncoding;
-    R.shadowMap.enabled=Q.golge>0;
+    R.shadowMap.enabled=gb>0;
     for(const s of sahneler){if(!s)continue;const o=s.userData.ortam,l=s.userData.gunes;
       s.background=d?o.ham:o.lin;s.fog=d&&o.duz?new THREE.Fog(o.ham,o.duz[0],o.duz[1]):null;
-      l.castShadow=Q.golge>0;if(Q.golge&&l.shadow.mapSize.x!==Q.golge){l.shadow.mapSize.set(Q.golge,Q.golge);l.shadow.map&&l.shadow.map.dispose();l.shadow.map=null}
+      l.castShadow=gb>0;if(gb&&l.shadow.mapSize.x!==gb){l.shadow.mapSize.set(gb,gb);l.shadow.map&&l.shadow.map.dispose();l.shadow.map=null}
       (o.isiklar||[]).forEach((p,i)=>p.visible=i<2||ayar.seviye!=='dusuk');
       s.traverse(m=>{if(m.userData.tam!==undefined)m.count=Math.round(m.userData.tam*Q.bitki);
         if(m.material){m.material.needsUpdate=true;const u=m.material.uniforms;if(u&&u.us)u.us.value=d?1:2.2}})}
@@ -524,6 +526,7 @@ G.Post=(()=>{
     bekle=3;
     if(ayar.seviye==='yuksek')sec('orta');
     else if(ayar.seviye==='orta')sec('dusuk');
+    else if(ayar.golge)ayar.golge=false;
     else if(dinamik>.65)dinamik=Math.max(.65,dinamik-.15);
     else if(!dogrudan())ayar.ao=ayar.gi=ayar.sis=false;
     else return false;
@@ -655,7 +658,7 @@ function atlas(adet,hg,hy,sutun){
 function studyo(ana){
   const s=new THREE.Scene(),g=ana.userData.gunes;s.environment=ana.environment;
   ana.children.forEach(c=>c.isHemisphereLight&&s.add(c.clone()));
-  const l=new THREE.DirectionalLight(g.color,g.intensity);l.position.set(55,70,25);s.add(l);return s;
+  const l=new THREE.DirectionalLight(g.color,g.intensity);l.position.copy(ana.userData.gunesYon);s.add(l);return s;
 }
 function cizim(f){
   const R=G.renderer,renk=R.getClearColor(new THREE.Color()),a=R.getClearAlpha();R.setClearColor(0,0);
@@ -947,7 +950,7 @@ function baslat(c){
   duvarZ=c.kusatma?(c.savunan===1?-24:26):null;
   hazirlik=true;hilal=false;hilalT=0;dusmanZ=-40;
   askerler=[];toplar=[];surlar=[];bitki=[];parcalar=[];oklar=[];enkaz=[];kanIzleri=[];enkazHavuz=[];kanSira=0;
-  sahne=G.sahne({ust:'#4f7fc0',ufuk:'#d9c3a4',alt:'#6b5a44',guc:2.1,golge:55,ortam:{duz:[70,300],yog:.013,dusus:.22,uzak:230,ao:1.6}});
+  sahne=G.sahne(Object.assign({golge:55,ortam:{duz:[70,300],yog:.013,dusus:.22,uzak:230,ao:1.6}},VAKIT[G.Post.ayar.vakit]||VAKIT.ogle));
   kam=new THREE.PerspectiveCamera(58,1,.5,800);
   araziKur();bitkiKur();suKur();if(duvarZ!==null)surKur();
   duman=new G.Parcacik(sahne,1400,false);ates=new G.Parcacik(sahne,700,true);
@@ -1148,6 +1151,19 @@ function saldir(){
   if(duvarZ!==null&&cfg.savunan===1){const k=surlar[11];if(!k.acik&&Math.abs(a.x-k.x)<4&&Math.abs(a.z-duvarZ)<3.5){surVur(k,45);n++}}
   gum(n?1800:600,.18,n?.35:.15);
 }
+/* gün vakti: ışık yönü ve rengi, gökyüzü */
+const VAKIT={sabah:{ust:'#5f86bd',ufuk:'#e8c9b0',alt:'#6b5a44',gunes:0xffd0a0,guc:1.9,yon:[80,40,25]},
+  ogle:{ust:'#4f7fc0',ufuk:'#d9c3a4',alt:'#6b5a44',guc:2.1},
+  aksam:{ust:'#3f5a94',ufuk:'#e0a272',alt:'#5a4636',gunes:0xffa860,guc:2,yon:[-80,34,20]}};
+/* gölge alanı bakılan yeri izler; gölge pikseli adımıyla kayar, böylece kenarlar titremez */
+const gx=new THREE.Vector3(),gy=new THREE.Vector3(),gh=new THREE.Vector3(),DIK=new THREE.Vector3(0,1,0);
+function golgeOdak(x,z){
+  const l=sahne.userData.gunes,yon=sahne.userData.gunesYon,s=l.shadow.camera,adim=(s.right-s.left)/l.shadow.mapSize.x;
+  gh.copy(yon).normalize();gx.crossVectors(DIK,gh).normalize();gy.crossVectors(gh,gx);
+  const t=l.target.position.set(x,0,z),u=t.dot(gx),v=t.dot(gy);
+  t.addScaledVector(gx,Math.round(u/adim)*adim-u).addScaledVector(gy,Math.round(v/adim)*adim-v);
+  l.position.copy(t).add(yon);
+}
 function kamera(dt){
   const a=canli(kahraman)?kahraman:askerler.find(x=>x.takim===0&&canli(x))||kahraman;
   const gen=kam.aspect<1;
@@ -1160,7 +1176,7 @@ function kamera(dt){
   const k=Math.min(1,dt*7);kam.position.x+=(hx-kam.position.x)*k;kam.position.y+=(hy-kam.position.y)*k;kam.position.z+=(hz-kam.position.z)*k;
   sarsinti=Math.max(0,sarsinti-dt);const s=sarsinti*sarsinti*.8;
   kam.lookAt(tx+(Math.random()-.5)*s,ty+(Math.random()-.5)*s,tz);
-  const l=sahne.userData.gunes;l.position.set(a.x+55,70,a.z+25);l.target.position.set(a.x,0,a.z);
+  if(hazirlik||kus)golgeOdak(tx,tz);else golgeOdak(a.x+Math.sin(yaw)*20,a.z+Math.cos(yaw)*20);
 }
 function bitir(kazandi){
   if(bitti)return;bitti=true;
@@ -1753,17 +1769,19 @@ $('#kurBtn').onclick=()=>{yatayKilit();const ham=hamKayit();if(ham&&!oku())yedek
   modal('Beyliğin kuruldu','<p><b>Harita:</b> bir şehre dokun, ordunla yürü, kuşat.<br><b>Divan:</b> paşa tut, sadrazam ata, saray ve tophane yap.<br><b>Savaş:</b> sol çubukla atını sür, kılıçla vur, askerine emir ver.</p><p>Güçlenmek için önce eşkıya avla, asker topla, sonra İznik’e yürü.</p>',[['Başla',()=>{}]])};
 
 /* ---------- grafik ayarları ---------- */
-const GRAFIK={ao:'Ambient occlusion',gi:'Global illumination (ekran uzayı)',sis:'Volumetrik sis',normal:'Normal mapping',puruz:'Roughness haritaları',kan:'Kan ve zemin izleri',oto:'Kasarsa otomatik hafiflet'};
+const GRAFIK={golge:'Güneş gölgeleri',ao:'Ambient occlusion',gi:'Global illumination (ekran uzayı)',sis:'Volumetrik sis',normal:'Normal mapping',puruz:'Roughness haritaları',kan:'Kan ve zemin izleri',oto:'Kasarsa otomatik hafiflet'};
 const sahneler=()=>[Dunya.sahne,Dunya.saray,Savas.sahne];
 function grafikUygula(){G.Post.uygula(sahneler());boyut()}
 function grafikIcerik(){
   const a=G.Post.ayar,S_=G.Post.SEVIYE;
   return '<p>Oyun kasıyorsa <b>Düşük</b> seç. Yine kasıyorsa alttaki efektleri kapat.</p>'+Object.keys(S_).map(k=>'<label class="satir"><span>'+S_[k].ad+'</span><input type="radio" name="sv" data-sv="'+k+'"'+(a.seviye===k?' checked':'')+'></label>').join('')+
+    '<h3>Gün vakti (sonraki savaşta)</h3>'+[['sabah','Sabah'],['ogle','Öğle'],['aksam','Akşam']].map(([k,ad])=>'<label class="satir"><span>'+ad+'</span><input type="radio" name="vk" data-vk="'+k+'"'+(a.vakit===k?' checked':'')+'></label>').join('')+
     '<h3>Efektler</h3>'+Object.keys(GRAFIK).map(k=>'<label class="satir"><span>'+GRAFIK[k]+'</span><input type="checkbox" data-g="'+k+'"'+(a[k]?' checked':'')+'></label>').join('');
 }
 function grafik(){modal('Grafik ayarları',grafikIcerik(),[['Tamam',()=>{}]])}
 $('#mIcerik').onchange=e=>{const d=e.target.dataset;
   if(d.sv){G.Post.sec(d.sv);G.Post.ayar.oto=false;$('#mIcerik').innerHTML=grafikIcerik()}
+  else if(d.vk)G.Post.ayar.vakit=d.vk;
   else if(d.g)G.Post.ayar[d.g]=e.target.checked;else return;
   G.Post.kaydet();grafikUygula()};
 $('#grafikBtn').onclick=grafik;$('#grafikBtn2').onclick=grafik;

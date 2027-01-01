@@ -12,7 +12,7 @@ function atlas(adet,hg,hy,sutun){
 function studyo(ana){
   const s=new THREE.Scene(),g=ana.userData.gunes;s.environment=ana.environment;
   ana.children.forEach(c=>c.isHemisphereLight&&s.add(c.clone()));
-  const l=new THREE.DirectionalLight(g.color,g.intensity);l.position.set(55,70,25);s.add(l);return s;
+  const l=new THREE.DirectionalLight(g.color,g.intensity);l.position.copy(ana.userData.gunesYon);s.add(l);return s;
 }
 function cizim(f){
   const R=G.renderer,renk=R.getClearColor(new THREE.Color()),a=R.getClearAlpha();R.setClearColor(0,0);

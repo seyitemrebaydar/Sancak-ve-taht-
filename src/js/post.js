@@ -6,23 +6,24 @@ G.Post=(()=>{
     orta:{ad:'Orta',olcek:1.15,golge:1024,asker:90,bitki:.85,parca:.9,ao:true,gi:true,sis:true,bol:1,N:8,adim:12},
     yuksek:{ad:'Yüksek (güçlü cihaz)',olcek:1.5,golge:2048,asker:130,bitki:1,parca:1,ao:true,gi:true,sis:true,bol:1,N:14,adim:22}};
   const ilk=matchMedia('(pointer:coarse)').matches?'dusuk':'orta';
-  const ayar={seviye:ilk,oto:true,ao:SEVIYE[ilk].ao,gi:SEVIYE[ilk].gi,sis:SEVIYE[ilk].sis,normal:true,puruz:true,kan:true};
+  const ayar={seviye:ilk,oto:true,ao:SEVIYE[ilk].ao,gi:SEVIYE[ilk].gi,sis:SEVIYE[ilk].sis,normal:true,puruz:true,kan:true,vakit:'ogle'};
   try{Object.assign(ayar,JSON.parse(localStorage.getItem('sancak-grafik3'))||{})}catch(e){}
   if(!SEVIYE[ayar.seviye])ayar.seviye=ilk;
   if(typeof ayar.kan!=='boolean')ayar.kan=true;
+  if(typeof ayar.golge!=='boolean')ayar.golge=SEVIYE[ayar.seviye].golge>0;
   let dinamik=1;
   const q_=()=>SEVIYE[ayar.seviye];
   const dogrudan=()=>!(ayar.ao||ayar.gi||ayar.sis);
-  function sec(sv){ayar.seviye=sv;const s=SEVIYE[sv];ayar.ao=s.ao;ayar.gi=s.gi;ayar.sis=s.sis}
+  function sec(sv){ayar.seviye=sv;const s=SEVIYE[sv];ayar.ao=s.ao;ayar.gi=s.gi;ayar.sis=s.sis;ayar.golge=s.golge>0}
   /* seçili seviyeyi sahnelere uygular */
   function uygula(sahneler){
-    const R=G.renderer,Q=q_(),d=dogrudan();
+    const R=G.renderer,Q=q_(),d=dogrudan(),gb=ayar.golge?Q.golge||512:0;
     R.setPixelRatio(Math.min(devicePixelRatio||1,Q.olcek)*dinamik);
     R.toneMapping=d?THREE.ACESFilmicToneMapping:THREE.NoToneMapping;R.outputEncoding=d?THREE.sRGBEncoding:THREE.LinearEncoding;
-    R.shadowMap.enabled=Q.golge>0;
+    R.shadowMap.enabled=gb>0;
     for(const s of sahneler){if(!s)continue;const o=s.userData.ortam,l=s.userData.gunes;
       s.background=d?o.ham:o.lin;s.fog=d&&o.duz?new THREE.Fog(o.ham,o.duz[0],o.duz[1]):null;
-      l.castShadow=Q.golge>0;if(Q.golge&&l.shadow.mapSize.x!==Q.golge){l.shadow.mapSize.set(Q.golge,Q.golge);l.shadow.map&&l.shadow.map.dispose();l.shadow.map=null}
+      l.castShadow=gb>0;if(gb&&l.shadow.mapSize.x!==gb){l.shadow.mapSize.set(gb,gb);l.shadow.map&&l.shadow.map.dispose();l.shadow.map=null}
       (o.isiklar||[]).forEach((p,i)=>p.visible=i<2||ayar.seviye!=='dusuk');
       s.traverse(m=>{if(m.userData.tam!==undefined)m.count=Math.round(m.userData.tam*Q.bitki);
         if(m.material){m.material.needsUpdate=true;const u=m.material.uniforms;if(u&&u.us)u.us.value=d?1:2.2}})}
@@ -38,6 +39,7 @@ G.Post=(()=>{
     bekle=3;
     if(ayar.seviye==='yuksek')sec('orta');
     else if(ayar.seviye==='orta')sec('dusuk');
+    else if(ayar.golge)ayar.golge=false;
     else if(dinamik>.65)dinamik=Math.max(.65,dinamik-.15);
     else if(!dogrudan())ayar.ao=ayar.gi=ayar.sis=false;
     else return false;

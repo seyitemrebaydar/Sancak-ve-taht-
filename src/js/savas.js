@@ -221,7 +221,7 @@ function baslat(c){
   duvarZ=c.kusatma?(c.savunan===1?-24:26):null;
   hazirlik=true;hilal=false;hilalT=0;dusmanZ=-40;
   askerler=[];toplar=[];surlar=[];bitki=[];parcalar=[];oklar=[];enkaz=[];kanIzleri=[];enkazHavuz=[];kanSira=0;
-  sahne=G.sahne({ust:'#4f7fc0',ufuk:'#d9c3a4',alt:'#6b5a44',guc:2.1,golge:55,ortam:{duz:[70,300],yog:.013,dusus:.22,uzak:230,ao:1.6}});
+  sahne=G.sahne(Object.assign({golge:55,ortam:{duz:[70,300],yog:.013,dusus:.22,uzak:230,ao:1.6}},VAKIT[G.Post.ayar.vakit]||VAKIT.ogle));
   kam=new THREE.PerspectiveCamera(58,1,.5,800);
   araziKur();bitkiKur();suKur();if(duvarZ!==null)surKur();
   duman=new G.Parcacik(sahne,1400,false);ates=new G.Parcacik(sahne,700,true);
@@ -422,6 +422,19 @@ function saldir(){
   if(duvarZ!==null&&cfg.savunan===1){const k=surlar[11];if(!k.acik&&Math.abs(a.x-k.x)<4&&Math.abs(a.z-duvarZ)<3.5){surVur(k,45);n++}}
   gum(n?1800:600,.18,n?.35:.15);
 }
+/* gün vakti: ışık yönü ve rengi, gökyüzü */
+const VAKIT={sabah:{ust:'#5f86bd',ufuk:'#e8c9b0',alt:'#6b5a44',gunes:0xffd0a0,guc:1.9,yon:[80,40,25]},
+  ogle:{ust:'#4f7fc0',ufuk:'#d9c3a4',alt:'#6b5a44',guc:2.1},
+  aksam:{ust:'#3f5a94',ufuk:'#e0a272',alt:'#5a4636',gunes:0xffa860,guc:2,yon:[-80,34,20]}};
+/* gölge alanı bakılan yeri izler; gölge pikseli adımıyla kayar, böylece kenarlar titremez */
+const gx=new THREE.Vector3(),gy=new THREE.Vector3(),gh=new THREE.Vector3(),DIK=new THREE.Vector3(0,1,0);
+function golgeOdak(x,z){
+  const l=sahne.userData.gunes,yon=sahne.userData.gunesYon,s=l.shadow.camera,adim=(s.right-s.left)/l.shadow.mapSize.x;
+  gh.copy(yon).normalize();gx.crossVectors(DIK,gh).normalize();gy.crossVectors(gh,gx);
+  const t=l.target.position.set(x,0,z),u=t.dot(gx),v=t.dot(gy);
+  t.addScaledVector(gx,Math.round(u/adim)*adim-u).addScaledVector(gy,Math.round(v/adim)*adim-v);
+  l.position.copy(t).add(yon);
+}
 function kamera(dt){
   const a=canli(kahraman)?kahraman:askerler.find(x=>x.takim===0&&canli(x))||kahraman;
   const gen=kam.aspect<1;
@@ -434,7 +447,7 @@ function kamera(dt){
   const k=Math.min(1,dt*7);kam.position.x+=(hx-kam.position.x)*k;kam.position.y+=(hy-kam.position.y)*k;kam.position.z+=(hz-kam.position.z)*k;
   sarsinti=Math.max(0,sarsinti-dt);const s=sarsinti*sarsinti*.8;
   kam.lookAt(tx+(Math.random()-.5)*s,ty+(Math.random()-.5)*s,tz);
-  const l=sahne.userData.gunes;l.position.set(a.x+55,70,a.z+25);l.target.position.set(a.x,0,a.z);
+  if(hazirlik||kus)golgeOdak(tx,tz);else golgeOdak(a.x+Math.sin(yaw)*20,a.z+Math.cos(yaw)*20);
 }
 function bitir(kazandi){
   if(bitti)return;bitti=true;

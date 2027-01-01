@@ -296,17 +296,19 @@ $('#kurBtn').onclick=()=>{yatayKilit();const ham=hamKayit();if(ham&&!oku())yedek
   modal('Beyliğin kuruldu','<p><b>Harita:</b> bir şehre dokun, ordunla yürü, kuşat.<br><b>Divan:</b> paşa tut, sadrazam ata, saray ve tophane yap.<br><b>Savaş:</b> sol çubukla atını sür, kılıçla vur, askerine emir ver.</p><p>Güçlenmek için önce eşkıya avla, asker topla, sonra İznik’e yürü.</p>',[['Başla',()=>{}]])};
 
 /* ---------- grafik ayarları ---------- */
-const GRAFIK={ao:'Ambient occlusion',gi:'Global illumination (ekran uzayı)',sis:'Volumetrik sis',normal:'Normal mapping',puruz:'Roughness haritaları',kan:'Kan ve zemin izleri',oto:'Kasarsa otomatik hafiflet'};
+const GRAFIK={golge:'Güneş gölgeleri',ao:'Ambient occlusion',gi:'Global illumination (ekran uzayı)',sis:'Volumetrik sis',normal:'Normal mapping',puruz:'Roughness haritaları',kan:'Kan ve zemin izleri',oto:'Kasarsa otomatik hafiflet'};
 const sahneler=()=>[Dunya.sahne,Dunya.saray,Savas.sahne];
 function grafikUygula(){G.Post.uygula(sahneler());boyut()}
 function grafikIcerik(){
   const a=G.Post.ayar,S_=G.Post.SEVIYE;
   return '<p>Oyun kasıyorsa <b>Düşük</b> seç. Yine kasıyorsa alttaki efektleri kapat.</p>'+Object.keys(S_).map(k=>'<label class="satir"><span>'+S_[k].ad+'</span><input type="radio" name="sv" data-sv="'+k+'"'+(a.seviye===k?' checked':'')+'></label>').join('')+
+    '<h3>Gün vakti (sonraki savaşta)</h3>'+[['sabah','Sabah'],['ogle','Öğle'],['aksam','Akşam']].map(([k,ad])=>'<label class="satir"><span>'+ad+'</span><input type="radio" name="vk" data-vk="'+k+'"'+(a.vakit===k?' checked':'')+'></label>').join('')+
     '<h3>Efektler</h3>'+Object.keys(GRAFIK).map(k=>'<label class="satir"><span>'+GRAFIK[k]+'</span><input type="checkbox" data-g="'+k+'"'+(a[k]?' checked':'')+'></label>').join('');
 }
 function grafik(){modal('Grafik ayarları',grafikIcerik(),[['Tamam',()=>{}]])}
 $('#mIcerik').onchange=e=>{const d=e.target.dataset;
   if(d.sv){G.Post.sec(d.sv);G.Post.ayar.oto=false;$('#mIcerik').innerHTML=grafikIcerik()}
+  else if(d.vk)G.Post.ayar.vakit=d.vk;
   else if(d.g)G.Post.ayar[d.g]=e.target.checked;else return;
   G.Post.kaydet();grafikUygula()};
 $('#grafikBtn').onclick=grafik;$('#grafikBtn2').onclick=grafik;

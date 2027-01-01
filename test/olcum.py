@@ -6,6 +6,8 @@ from ortak import *
 
 HAZIR = """()=>{let a=12345;Math.random=()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^a>>>15,1|a);t=(t+Math.imul(t^t>>>7,61|t))^t;return((t^t>>>14)>>>0)/4294967296};
 G.Post.ayar.oto=false;G.Post.sec('orta')}"""
+if len(sys.argv) > 2:
+    HAZIR = HAZIR.replace("sec('orta')", f"sec('{sys.argv[2]}')")
 KUR = """k=>{if(Savas.acik)Savas.kapat();const o={azap:40,yaya:40,okcu:30,akinci:12,sipahi:12,yeniceri:16,top:4};
 Savas.baslat({benim:{...o},dusman:{...o},benimRenk:'#c1272d',dusmanRenk:'#2a4a8a',kusatma:k,savunan:1,sur:1,serdar:0,tohum:4,bitince(){}});G.Post.uygula([Savas.sahne])}"""
 OLC = """n=>{const r=G.renderer,gl=r.getContext(),px=new Uint8Array(4);r.info.autoReset=false;

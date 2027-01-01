@@ -95,6 +95,7 @@ G.sahne=(o)=>{
   s.add(new THREE.HemisphereLight(o.ust,0x3a2e20,o.hemi??.35));
   const l=new THREE.DirectionalLight(o.gunes??0xffe0b0,o.guc??2);l.castShadow=true;l.shadow.mapSize.set(2048,2048);l.shadow.bias=-.0006;l.shadow.normalBias=.05;
   const k=o.golge||60;Object.assign(l.shadow.camera,{left:-k,right:k,top:k,bottom:-k,near:1,far:300});
+  s.userData.gunesYon=new THREE.Vector3(...(o.yon||[55,70,25]));l.position.copy(s.userData.gunesYon);
   s.add(l,l.target);s.userData.gunes=l;return s;
 };
 
