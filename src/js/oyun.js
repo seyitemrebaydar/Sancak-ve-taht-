@@ -31,9 +31,9 @@ function kaydet(){let tamam=true;try{localStorage.setItem(KAYIT,JSON.stringify(S
 const sehirKur=c=>({o:c[3],g:c[3]==='ben'?garnizon(20):garnizon(BOY[c[4]],c[4]===5?3:0),vali:null});
 const iliskiKur=d=>({p:d==='biz'?-20:d==='germ'?-10:0,savas:false,ittifak:false,vasal:false});
 /* ---------- kayıt sürümü: biçim değişince KAYIT_SURUM artır, GOC'a adım ekle ---------- */
-const KAYIT='sancak-kayit',KAYIT_SURUM=2;
+const KAYIT='sancak-kayit',KAYIT_SURUM=3;
 /* GOC[n]: sürüm n kaydını n+1 yapar */
-const GOC={1:k=>{if(!k.kuyruk)k.kuyruk=[];if(!k.hazine)k.hazine={}}};
+const GOC={1:k=>{if(!k.kuyruk)k.kuyruk=[];if(!k.hazine)k.hazine={}},2:k=>{k.vergi=0;k.huzur=60;k.moral=50;k.bahsisAy=-9}};
 const hamKayit=()=>{try{return localStorage.getItem(KAYIT)}catch(e){return null}};
 function yedekle(ham,ek){try{localStorage.setItem(KAYIT+'-yedek-'+ek,ham)}catch(e){}}
 /* bozuk ya da daha yeni sürümün kaydı null döner ve değiştirilmez */
@@ -51,7 +51,7 @@ function pasaUret(){
   p.maas=(p.savas+p.idare+p.dip)*3;p.bedel=p.maas*12;return p;
 }
 function yeniOyun(ad,devlet,rnk){
-  S={surum:KAYIT_SURUM,hazine:{},ad,devlet,renk:rnk,ay:0,akce:1800,konum:0,av:-1,sira:1,vezir:null,serdar:null,pasalar:[],yapi:{saray:1,kisla:1,pazar:0,sur:0,tophane:0},gunluk:[],kuyruk:[],zafer:false,
+  S={surum:KAYIT_SURUM,vergi:0,huzur:60,moral:50,bahsisAy:-9,hazine:{},ad,devlet,renk:rnk,ay:0,akce:1800,konum:0,av:-1,sira:1,vezir:null,serdar:null,pasalar:[],yapi:{saray:1,kisla:1,pazar:0,sur:0,tophane:0},gunluk:[],kuyruk:[],zafer:false,
     ordu:Object.assign(bos(),{azap:30,yaya:20,okcu:18,akinci:8,sipahi:4}),havuz:{azap:30,yaya:20,okcu:20,akinci:10,sipahi:5,yeniceri:6,top:1},
     sehir:C.map(sehirKur),iliski:{}};
   for(const d in D)S.iliski[d]=iliskiKur(d);
@@ -78,10 +78,21 @@ function seferDon(q,kalan){
     q.kaynak.forEach(([i,n],j)=>{const pay=j===q.kaynak.length-1?elde:Math.min(elde,Math.round(hepsi*n/toplam));elde-=pay;const v=S.sehir[i].o===q.d?i:yedek;if(v>=0)S.sehir[v].g[t]=(S.sehir[v].g[t]||0)+pay})}
 }
 function seferIptal(d){S.kuyruk=S.kuyruk.filter(q=>{if(q.d!==d)return true;seferDon(q,q.ordu);return false})}
+/* ---------- yönetim: vergi, halkın huzuru, askerin şevki ---------- */
+const VERGI={'-1':['Hafif',.8,3],0:['Olağan',1,0],1:['Ağır',1.35,-5]}; /* ad, gelir çarpanı, aylık huzur */
+const bahsisBedel=()=>Math.max(200,sayi(S.ordu)*3);
+const moralEtki=()=>1+(S.moral-50)/250; /* 0,8 – 1,2 vuruş gücü */
+function yonetimAyi(){
+  /* olağan vergide huzur 60'a, şevk her zaman 50'ye yaklaşır */
+  S.huzur=G.kis(S.huzur+(VERGI[S.vergi][2]||Math.sign(60-S.huzur)),0,100);
+  S.moral+=Math.sign(50-S.moral)*Math.min(3,Math.abs(50-S.moral));
+  if(S.huzur<20&&Math.random()<.15){const L=benimSehir(),i=L[Math.random()*L.length|0];if(i!==undefined){const g=S.sehir[i].g;for(const t of TUR)g[t]=Math.floor((g[t]||0)*.7);S.akce=Math.max(0,S.akce-200);gunluk(C[i][0]+' halkı ağır vergiye isyan etti!')}}
+}
 /* ---------- ekonomi ve ay ---------- */
 function gelir(){
   let g=0;for(const i of benimSehir()){const v=pasa(S.sehir[i].vali);g+=(C[i][4]*150)*(v?1+v.idare*.08:1)}
   g+=150;g*=1+S.yapi.pazar*.12+(vezir()?vezir().idare*.05:0);
+  g*=VERGI[S.vergi][1]*(S.huzur<30?.85:1);
   for(const d in D)if(S.iliski[d].vasal)g+=devletSehir(d).length*90;else if(S.iliski[d].ittifak)g+=40;
   return Math.round(g);
 }
@@ -107,7 +118,7 @@ function devletEkonomisi(){
   }
 }
 function ayGecir(){
-  S.ay++;S.akce+=gelir()-gider();
+  S.ay++;S.akce+=gelir()-gider();yonetimAyi();
   if(S.akce<0){for(const k in B)if(k!=='top')S.ordu[k]=Math.floor(S.ordu[k]*.9);S.akce=0;gunluk('Hazine boş! Ulufe alamayan askerlerin bir kısmı dağıldı.')}
   const k=S.yapi.kisla,artis={azap:8+k*6,yaya:4+k*4,okcu:4+k*4,akinci:2+k*2,sipahi:1+k,yeniceri:k,top:.25};
   for(const t in artis)S.havuz[t]=Math.min(artis[t]*5,S.havuz[t]+artis[t]);
@@ -156,7 +167,7 @@ function savunmaSonu(q,burada,once,r){
   kaydet();
 }
 function oto(ben,dusman,carpan,saldiran){
-  const sb=guc(ben)*(1+(serdar()?serdar().savas*.06:0))*(.85+Math.random()*.3)*(saldiran?1:carpan),sd=guc(dusman)*(.85+Math.random()*.3)*(saldiran?carpan:1);
+  const sb=guc(ben)*(1+(serdar()?serdar().savas*.06:0))*moralEtki()*(.85+Math.random()*.3)*(saldiran?1:carpan),sd=guc(dusman)*(.85+Math.random()*.3)*(saldiran?carpan:1);
   const kazandi=sb>sd,kay=kazandi?Math.min(.8,(sd/sb)*.6):.75;
   const az=(a,o)=>{const r=bos();for(const k in r)r[k]=Math.round((a[k]||0)*(1-o));return r};
   return{kazandi,kalan:az(ben,kazandi?kay:.7),dusmanKalan:az(dusman,kazandi?.85:Math.min(.8,(sb/sd)*.6))};
@@ -164,7 +175,7 @@ function oto(ben,dusman,carpan,saldiran){
 /* ---------- savaşa giriş ---------- */
 function savas(c,bitince){
   mod='savas';document.body.classList.add('savasta');$('#yukle').hidden=false;
-  setTimeout(()=>{Savas.baslat({benim:c.benim,dusman:c.dusman,benimRenk:S.renk,dusmanRenk:c.d?D[c.d][1]:'#3a3a3a',kusatma:c.kusatma,dusmanD:c.d,savunan:c.savunan,sur:c.savunan===0?S.yapi.sur:(c.sur||0),serdar:serdar()?serdar().savas:0,tohum:c.tohum||1,
+  setTimeout(()=>{Savas.baslat({benim:c.benim,dusman:c.dusman,benimRenk:S.renk,dusmanRenk:c.d?D[c.d][1]:'#3a3a3a',kusatma:c.kusatma,dusmanD:c.d,savunan:c.savunan,sur:c.savunan===0?S.yapi.sur:(c.sur||0),serdar:serdar()?serdar().savas:0,moral:moralEtki(),tohum:c.tohum||1,
     bitince:r=>{const say=o=>sayi(o);setTimeout(()=>modal(r.kazandi?'Zafer!':'Bozgun','<p>Senden kalan: <b>'+say(r.kalan)+'</b> / '+say(c.benim)+'<br>Düşmandan kalan: <b>'+say(r.dusmanKalan)+'</b> / '+say(c.dusman)+(r.yarali?'<br>Savaşta yaralandın, hekimler seni kurtardı.':'')+'</p>',[['Haritaya dön',()=>{Savas.kapat();mod='harita';document.body.classList.remove('savasta');bitince(r);boyut();ciz();sonrakiIs()}]]),600)}});
     G.Post.uygula([Savas.sahne]);taktikPaneli(true);boyut();$('#yukle').hidden=true},60);
 }
@@ -237,6 +248,10 @@ function panelDivan(){
 }
 function panelDip(){
   let h='<h2>Devletler ve milletler</h2><p>Kudretin: '+Math.round(benimGuc())+'. Gücün karşı tarafın iki katını geçince vasallık isteyebilirsin.</p>';
+  h+='<h3>Devlet yönetimi</h3><p>Halkın huzuru <b>'+Math.round(S.huzur)+'</b>/100 · askerin şevki <b>'+Math.round(S.moral)+'</b>/100 · aylık gelir '+gelir()+' akçe'+(S.huzur<30?'<br>Halk huzursuz: gelir düştü'+(S.huzur<20?', isyan çıkabilir.':'.'):'')+'</p>';
+  h+='<div class="satir"><div><b>Vergi: '+VERGI[S.vergi][0]+'</b><small>Ağır vergi geliri artırır, huzuru düşürür. Hafif vergi tersini yapar.</small></div><div class="sira">'+[-1,0,1].map(v=>dz('vergi',v,VERGI[v][0],S.vergi===v)).join('')+'</div></div>';
+  h+='<div class="satir"><div><b>Orduya bahşiş</b><small>Şevk +25, savaşta vuruş gücü artar. Üç ayda bir.</small></div>'+dz('bahsis','ordu','Dağıt · '+bahsisBedel(),S.akce<bahsisBedel()||S.ay-S.bahsisAy<3)+'</div>';
+  h+='<div class="satir"><div><b>İmarette aş dağıt</b><small>Halkın huzuru +15.</small></div>'+dz('as','halk','Dağıt · 300',S.akce<300||S.huzur>=100)+'</div><h3>Elçilik</h3>';
   const yk={};for(const d in D)yk[d]=yakinlik(d);
   for(const d of Object.keys(D).sort((a,b)=>yk[a]-yk[b])){const il=S.iliski[d],n=devletSehir(d).length;if(!n)continue;
     h+='<div class="satir"><div><b><i style="background:'+D[d][1]+'"></i>'+D[d][0]+'</b><small>'+n+' şehir · kudret '+Math.round(devletGuc(d))+' · ilişki '+Math.round(il.p)+' · '+(il.vasal?'vasal':il.ittifak?'müttefik':il.savas?'savaşta':'barışta')+'</small></div><div class="sira">'+
@@ -269,6 +284,9 @@ const IS={
   vezir:a=>{gorevden(+a);S.vezir=+a},serdar:a=>{gorevden(+a);S.serdar=+a},
   vali:a=>{const[i,p]=a.split(':').map(Number);S.sehir[i].vali=p},valial:a=>S.sehir[a].vali=null,
   yap:k=>{const f=YAPI[k][2]*(S.yapi[k]+1);if(S.akce>=f){S.akce-=f;S.yapi[k]++;gunluk(YAPI[k][0]+' inşa edildi.')}},
+  vergi:v=>{S.vergi=+v;gunluk('Vergi düzeyi: '+VERGI[v][0]+'.')},
+  bahsis:()=>{const f=bahsisBedel();if(S.akce<f||S.ay-S.bahsisAy<3)return;S.akce-=f;S.moral=Math.min(100,S.moral+25);S.bahsisAy=S.ay;gunluk('Orduya '+f+' akçe bahşiş dağıtıldı.')},
+  as:()=>{if(S.akce<300)return;S.akce-=300;S.huzur=Math.min(100,S.huzur+15);gunluk('İmarette halka aş dağıtıldı.')},
   elci:d=>{S.akce-=200;const a=12+(vezir()?vezir().dip*3:0);S.iliski[d].p=Math.min(100,S.iliski[d].p+a);toast('Elçin hediyelerle döndü. İlişki +'+a)},
   ittifak:d=>{S.iliski[d].ittifak=true;gunluk(D[d][0]+' ile ittifak kuruldu.')},
   ilan:d=>{const il=S.iliski[d];il.savas=true;il.ittifak=false;il.p=Math.min(il.p,-50);gunluk(D[d][0]+' devletine savaş ilan ettin.')},

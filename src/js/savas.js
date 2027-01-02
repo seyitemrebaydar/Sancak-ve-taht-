@@ -313,7 +313,7 @@ function hasar(a,d,kimden,okla){
   /* surun hemen ardındaki savunan siperdedir */
   if(duvarZ!==null&&a.takim===cfg.savunan){const ic=(a.z-duvarZ)*(cfg.savunan===1?-1:1);if(ic>0&&ic<16)d*=SIPER[okla?0:1]}
   if(kimden===0&&hilal)d*=1.3;
-  a.can-=d*(1-a.B.zirh)*(kimden===0?1+(cfg.serdar||0)*.05:1);
+  a.can-=d*(1-a.B.zirh)*(kimden===0?(1+(cfg.serdar||0)*.05)*(cfg.moral||1):1);
   if(a.can<=0){a.olu=.001;duman.patla(a.x,a.y+.3,a.z,5,{hiz:1.5,omur:1,b0:.6,b1:1.8,r:.55,g:.45,b:.32,a:.6,sur:1});if(G.Post.ayar.kan){duman.patla(a.x,a.y+.65,a.z,18,{yay:.35,hiz:3.8,omur:1.25,b0:.12,b1:.055,r:.48,g:.018,b:.035,a:.9,cek:7,sur:.25});kanLekesi(a.x,a.z)}}
 }
 /* ---------- geçit / hareket ---------- */
