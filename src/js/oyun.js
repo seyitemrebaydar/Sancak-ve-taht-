@@ -182,7 +182,7 @@ function kusat(i,otomatik){
   if(sayi(S.ordu)-S.ordu.top<5)return toast('Kuşatma için en az 5 asker gerek.');
   if(!il.savas){il.savas=true;il.ittifak=false;il.p=Math.min(il.p,-50);gunluk(D[s.o][0]+' devletine savaş ilan ettin.')}
   const sav=Object.assign(bos(),s.g);
-  if(otomatik){const r=oto(S.ordu,sav,1.35+C[i][4]*.06,true);fetih(i,r);toast(r.kazandi?C[i][0]+' fethedildi!':'Kuşatma püskürtüldü.');ciz();sonrakiIs();return}
+  if(otomatik){const r=oto(S.ordu,sav,1.8+C[i][4]*.12,true);fetih(i,r);toast(r.kazandi?C[i][0]+' fethedildi!':'Kuşatma püskürtüldü.');ciz();sonrakiIs();return}
   savas({benim:Object.assign(bos(),S.ordu),dusman:sav,d:s.o,kusatma:true,savunan:1,sur:C[i][4]>=4?C[i][4]-3:0,tohum:i},r=>fetih(i,r));
 }
 function eskiya(){
