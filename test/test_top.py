@@ -20,6 +20,9 @@ def test(b):
     q('Savas.basla()')
     g = q("()=>{const s=new Set();for(let i=0;i<400;i++){Savas.guncelle(.05);s.add(T[0].asama)}return[...s]}")
     ok(f'doldurma aşamaları sırayla oynuyor {g}', {'tepme', 'yaglama', 'gulle', 'sikistirma', 'atesleme'} <= set(g))
+    q("()=>{const c=G.Kit.prototype.ciz;G.Kit.prototype.ciz=function(l,k){if(k)window.cizilenTopcu=l.filter(a=>a.topcu).length;return c.call(this,l,k)}}")
+    q('()=>Savas.guncelle(.05)')
+    ok('topçular savaş sırasında da çiziliyor', q('window.cizilenTopcu') == 8)
     q("()=>{window.T=[]}"); q(KUR, 'aztek')
     ok('barutsuz devlette düşman topu yok', q("()=>T.map(t=>t.tur)") == ['sahin', 'sahin'])
 

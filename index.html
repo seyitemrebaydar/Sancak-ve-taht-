@@ -1261,7 +1261,7 @@ function guncelle(dt){
   cevre(dt);
   duman.adim(dt,yer);ates.adim(dt,yer);
   kamera(dt);
-  kit.ciz(askerler.filter(a=>!a.kacti&&a.olu<14),kam);parcaGuncelle();
+  kit.ciz(askerler.filter(a=>!a.kacti&&a.olu<14).concat(...toplar.map(t=>t.ekip)),kam);parcaGuncelle();
   const s0=canSay(0),s1=canSay(1);
   $('#say0').textContent=Math.round(s0*olcek);$('#say1').textContent=Math.round(s1*olcek);
   $('#cubuk0').style.width=(100*s0/bas[0])+'%';$('#cubuk1').style.width=(100*s1/bas[1])+'%';
