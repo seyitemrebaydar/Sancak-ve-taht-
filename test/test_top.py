@@ -23,6 +23,12 @@ def test(b):
     q("()=>{const c=G.Kit.prototype.ciz;G.Kit.prototype.ciz=function(l,k){if(k)window.cizilenTopcu=l.filter(a=>a.topcu).length;return c.call(this,l,k)}}")
     q('()=>Savas.guncelle(.05)')
     ok('topçular savaş sırasında da çiziliyor', q('window.cizilenTopcu') == 8)
+    q("()=>{window.T=[]}"); q(KUR, 'germ'); q('Savas.basla()')
+    ilk = q("()=>{const s=[];let n=0,o=T[0].dolum;while(n++<600){Savas.guncelle(.05);if(T[0].dolum>o)break;o=T[0].dolum;if(s.at(-1)!==T[0].asama)s.push(T[0].asama)}return s}")
+    ok(f'ilk atıştan önce de tam doldurma yapılıyor {ilk}', ilk == ['yaglama', 'gulle', 'sikistirma', 'atesleme'])
+    q("()=>{window.T=[]}"); q(KUR.replace('dusman:{...o}', 'dusman:{}'), 'germ'); q('Savas.basla()')
+    s = q("()=>{T[0].dolum=.01;Savas.guncelle(.05);Savas.guncelle(.05);return T[0].asama}")
+    ok(f'hedef kalmayınca topçular beklemeye geçiyor ({s})', s == 'bekle')
     q("()=>{window.T=[]}"); q(KUR, 'aztek')
     ok('barutsuz devlette düşman topu yok', q("()=>T.map(t=>t.tur)") == ['sahin', 'sahin'])
 

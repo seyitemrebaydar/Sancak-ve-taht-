@@ -71,8 +71,8 @@ G.topCanlandir=(top,dt,calisiyor,yer,zaman)=>{
   top.namluGr.position.z=asama==='tepme'?-.55*Math.max(0,1-g/1.2):0;
   /* yerel hedefler: [x,z,baktığı x,z] */
   const H={bekle:[[-1.5,.6,0,3],[1.5,-.8,0,3]],tepme:[[-1.8,a-.4,0,a],[1.9,-.5,0,0]],
-    yaglama:[[-.75,a+1.3,0,a],[1.7,-1.2,2.1,-1.2]],gulle:[[-1.6,a+.9,0,a],g<3.7?[1.7,-1,2.1,-1.2]:[.7,a+.75,0,a]],
-    sikistirma:[[-.75,a+1.3,0,a],[1.7,.2,0,a]],atesleme:[[-1.9,-.2,0,a],[1,-2.1,0,-1.4]]}[asama];
+    yaglama:[[-.75,a+1.3,0,a],[1.7,-1.2,2.1,-1.2]],gulle:[[-1.6,a+.9,0,a],g<3.3?[1.7,-1,2.1,-1.2]:[.7,a+.75,0,a]],
+    sikistirma:[[-.75,a+1.3,0,a],[1.7,.2,0,a]],atesleme:[[-2.4,-.7,0,a],[1,-2.1,0,-1.4]]}[asama];
   const c=Math.cos(gr.rotation.y),s=Math.sin(gr.rotation.y);
   ekip.forEach((e,i)=>{const[x,z,bx,bz]=H[i],tx=gr.position.x+x*c+z*s,tz=gr.position.z-x*s+z*c,dx=tx-e.x,dz=tz-e.z,d=Math.hypot(dx,dz);
     let h;if(d>.15){const ad=Math.min(d,3.6*dt);e.x+=dx/d*ad;e.z+=dz/d*ad;e.faz+=ad*3.2;e.yuru=1;h=Math.atan2(dx,dz)}
@@ -86,8 +86,8 @@ G.topCanlandir=(top,dt,calisiyor,yer,zaman)=>{
   /* gülle: yığından topçunun ellerine, sonra namlu ağzından içeri */
   gulle.visible=asama==='gulle';
   if(gulle.visible){const e=ekip[1],dx=e.x-gr.position.x,dz=e.z-gr.position.z,ex=dx*c-dz*s,ez=dx*s+dz*c;
-    if(g<3.7)gulle.position.set(ex,.6+(g-3)*.9,ez);
-    else{const k=G.kis((g-4.15)/.45,0,1);gulle.position.set((ex-.3)*(1-k),1.25+(yuk-1.25)*k,(ez-.15)*(1-k)+(a-.15)*k)}}
+    if(g<3.3)gulle.position.set(ex,.6+G.kis((g-3)/.3,0,1)*.65,ez); /* yığından kaldırır, taşır, namluya sürer */
+    else{const k=G.kis((g-4.25)/.35,0,1);gulle.position.set((ex-.3)*(1-k),1.25+(yuk-1.25)*k,(ez-.15)*(1-k)+(a-.15)*k)}}
   if(asama==='atesleme'){const k=G.kis((g-6.7)/.6,0,1);fitil.position.set(.6-.4*k,yuk+.75-.2*k,-1.75);fitil.rotation.set(.35,-.7,0)}
   else{fitil.position.set(1.45,.1,-2.1);fitil.rotation.set(0,.4,0)}
 };

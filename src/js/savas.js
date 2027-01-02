@@ -291,7 +291,7 @@ function baslat(c){
       gr.position.set(x,y,z);gr.rotation.y=t?0:Math.PI;sahne.add(gr);
       /* oyuncuda Şahin topu; düşmanda devletinin kendi topu (bazı devletlerde barut silahı yok) */
       if(t&&!G.topTuru(cfg.dusmanD))continue;
-      toplar.push(Object.assign(G.topKur(gr,t,cfg.dusmanD,renkler[t],t?cfg.dusmanRenk:cfg.benimRenk),{takim:t,x,y,z,dolum:2+i*.8+(t?2:0),can:120}));
+      toplar.push(Object.assign(G.topKur(gr,t,cfg.dusmanD,renkler[t],t?cfg.dusmanRenk:cfg.benimRenk),{takim:t,x,y,z,dolum:G.TOP_SURE-1.2+i*.8+(t?2:0),can:120}));
     }
   });
   const hz=duvarZ!==null?(c.savunan===0?duvarZ+6:42):52;
@@ -415,11 +415,14 @@ function guncelle(dt){
     a.y=yer(a.x,a.z);
   }
   for(const t of toplar){
-    if(t.can<=0){t.ekip.forEach(e=>{e.dus=Math.min(1,e.dus+dt*2.5);e.yuru=e.vur=0});t.gulle.visible=false;continue}t.dolum-=dt;G.topCanlandir(t,dt,!bitti,yer,sure);
+    if(t.can<=0){t.ekip.forEach(e=>{e.dus=Math.min(1,e.dus+dt*2.5);e.yuru=e.vur=0});t.gulle.visible=false;continue}t.dolum-=dt;G.topCanlandir(t,dt,!bitti&&!t.hedefsiz,yer,sure);
+    /* fitil barut deliğine değince kıvılcım */
+    if(t.asama==='atesleme'&&t.dolum<.8&&Math.random()<dt*30){const k=t.fitil.localToWorld(new THREE.Vector3(0,0,.78));ates.patla(k.x,k.y,k.z,4,{hiz:2.5,omur:.3,b0:.3,b1:.05,r:1,g:.8,b:.35,a:1,cek:9})}
     if(t.dolum<=0){
       let h=null;const kuran=duvarZ!==null&&t.takim!==cfg.savunan;
       if(kuran&&surlar.filter(s=>s.acik).length<4){let d=1e9;for(const s of surlar)if(!s.acik&&Math.abs(s.x-t.x)<d){d=Math.abs(s.x-t.x);h={x:s.x,z:duvarZ,y:1,sur:s}}}
       if(!h){const L=askerler.filter(a=>a.takim!==t.takim&&canli(a));if(L.length)h=L[(Math.random()*L.length)|0]}
+      t.hedefsiz=!h;
       if(h){t.dolum=G.TOP_SURE;t.gr.rotation.y=Math.atan2(h.x-t.x,h.z-t.z);const sx=Math.sin(t.gr.rotation.y),sz=Math.cos(t.gr.rotation.y);
         const u=t.agiz+.2,y=t.y+t.yuk+.1;okAt(t.x+sx*u,y,t.z+sz*u,h,t.takim,0,true);
         ates.patla(t.x+sx*(u+.4),y,t.z+sz*(u+.4),20,{hiz:3,ix:sx*9,iz:sz*9,omur:.35,b0:2,b1:.5,r:1,g:.6,b:.2,a:1,sur:3});
