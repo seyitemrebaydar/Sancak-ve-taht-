@@ -164,7 +164,7 @@ function oto(ben,dusman,carpan,saldiran){
 /* ---------- savaşa giriş ---------- */
 function savas(c,bitince){
   mod='savas';document.body.classList.add('savasta');$('#yukle').hidden=false;
-  setTimeout(()=>{Savas.baslat({benim:c.benim,dusman:c.dusman,benimRenk:S.renk,dusmanRenk:c.d?D[c.d][1]:'#3a3a3a',kusatma:c.kusatma,savunan:c.savunan,sur:c.savunan===0?S.yapi.sur:(c.sur||0),serdar:serdar()?serdar().savas:0,tohum:c.tohum||1,
+  setTimeout(()=>{Savas.baslat({benim:c.benim,dusman:c.dusman,benimRenk:S.renk,dusmanRenk:c.d?D[c.d][1]:'#3a3a3a',kusatma:c.kusatma,dusmanD:c.d,savunan:c.savunan,sur:c.savunan===0?S.yapi.sur:(c.sur||0),serdar:serdar()?serdar().savas:0,tohum:c.tohum||1,
     bitince:r=>{const say=o=>sayi(o);setTimeout(()=>modal(r.kazandi?'Zafer!':'Bozgun','<p>Senden kalan: <b>'+say(r.kalan)+'</b> / '+say(c.benim)+'<br>Düşmandan kalan: <b>'+say(r.dusmanKalan)+'</b> / '+say(c.dusman)+(r.yarali?'<br>Savaşta yaralandın, hekimler seni kurtardı.':'')+'</p>',[['Haritaya dön',()=>{Savas.kapat();mod='harita';document.body.classList.remove('savasta');bitince(r);boyut();ciz();sonrakiIs()}]]),600)}});
     G.Post.uygula([Savas.sahne]);taktikPaneli(true);boyut();$('#yukle').hidden=true},60);
 }

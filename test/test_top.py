@@ -1,0 +1,27 @@
+"""Toplar: oyuncuda Şahin, düşmanda kültüre göre model; iki topçu ve doldurma döngüsü."""
+from ortak import *
+
+KUR = """d=>{if(Savas.acik)Savas.kapat();const o={azap:6,okcu:4,top:2};
+Savas.baslat({benim:{...o},dusman:{...o},benimRenk:'#c1272d',dusmanRenk:'#2a4a8a',dusmanD:d,kusatma:false,savunan:1,sur:0,serdar:0,tohum:4,bitince(){}});
+document.querySelector('#modal').hidden=true}"""
+
+
+def test(b):
+    o = Oyun(b); q = o.q
+    o.yeni()
+    r = q("()=>Object.keys(Dunya.DEVLET).map(d=>[d,G.topTuru(d)])")
+    ok('hiçbir düşman devlette Şahin topu yok', all(t != 'sahin' for d, t in r))
+    ok(f'beş farklı düşman topu {sorted({t for d, t in r if t})}', len({t for d, t in r if t}) == 5)
+    # oyun içindeki topları yakalamak için topKur sarmalanır
+    q("()=>{const a=G.topKur;G.topKur=(...x)=>{const t=a(...x);(window.T=window.T||[]).push(t);return t}}")
+    q("()=>{window.T=[]}"); q(KUR, 'germ')
+    t = q("()=>T.map(t=>[t.tur,t.ekip.length])")
+    ok(f'oyuncu Şahin, düşman kendi topu, her topta iki topçu {t}', t == [['sahin', 2], ['sahin', 2], ['araba', 2], ['araba', 2]])
+    q('Savas.basla()')
+    g = q("()=>{const s=new Set();for(let i=0;i<400;i++){Savas.guncelle(.05);s.add(T[0].asama)}return[...s]}")
+    ok(f'doldurma aşamaları sırayla oynuyor {g}', {'tepme', 'yaglama', 'gulle', 'sikistirma', 'atesleme'} <= set(g))
+    q("()=>{window.T=[]}"); q(KUR, 'aztek')
+    ok('barutsuz devlette düşman topu yok', q("()=>T.map(t=>t.tur)") == ['sahin', 'sahin'])
+
+
+calistir(test)

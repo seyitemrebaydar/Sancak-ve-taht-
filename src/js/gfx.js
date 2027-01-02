@@ -197,7 +197,7 @@ G.Kit=class{
     const kure=this.kure||(this.kure=new THREE.Sphere(new THREE.Vector3(),5));
     for(const u of liste){
       if(F){kure.center.set(u.x,u.y+1.5,u.z);if(!F.intersectsSphere(kure))continue; /* pay: gölgesi görünenler kalsın */
-        if(uzak&&!u.olu&&!u.kahraman){const d=Math.hypot(u.x-kam.position.x,u.y-kam.position.y,u.z-kam.position.z);
+        if(uzak&&!u.olu&&!u.kahraman&&!u.topcu){const d=Math.hypot(u.x-kam.position.x,u.y-kam.position.y,u.z-kam.position.z);
           u.uzakta=u.uzakta?d>sinir-3:d>sinir+3; /* eşikte gidip gelmesin */
           if(u.uzakta&&uzak.ekle(u,kam)){this.b.makeScale(u.atli?1.2:1,1,u.atli?2:1).setPosition(u.x,u.y+.07,u.z);this.ekle('iz',this.b);continue}}}
       this.cizilen++;
