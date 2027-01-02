@@ -822,6 +822,87 @@ G.topCanlandir=(top,dt,calisiyor,yer,zaman)=>{
 };
 })();
 </script>
+<script>/* araclar/kale_verisi.py üretti. Veri: CastleMap (CC0) ve kayıtlardaki kaynaklar. */
+G.KALE_VERI=[[],[{"ad":"İznik surları","tur":"hisar","not":"Antik surlar; kent 1331’e kadar Bizans’taydı","k":"https://en.wikipedia.org/wiki/%C4%B0znik","d":"b"}],[{"ad":"Bursa Hisarı","tur":"kale","not":"Yapımı MÖ 2. yüzyıl; Bizans döneminde onarıldı","k":"https://www.gotobursa.com.tr/en/mekan/bursa-fortress-175/","d":"b"}],[{"ad":"Nikomedia tahkimatı","tur":"hisar","not":"1304’te kuşatılan tahkimli Bizans kenti","k":"https://www.thebyzantinelegacy.com/nicomedia","d":"b"}],[{"ad":"Walls of Constantinople","tur":"hisar","yil":330,"yak":true,"k":"https://thecastlemap.com/castles/walls-of-constantinople/","d":"c"},{"ad":"Great Palace of Constantinople","tur":"harabe","yil":330,"yak":true,"k":"https://thecastlemap.com/castles/great-palace-of-constantinople/","d":"c"},{"ad":"Boukoleon Palace","tur":"harabe","yil":450,"yak":true,"k":"https://thecastlemap.com/castles/boukoleon-palace/","d":"c"},{"ad":"Palace of the Porphyrogenitus","tur":"saray","yil":1275,"yak":true,"k":"https://thecastlemap.com/castles/palace-of-the-porphyrogenitus/","d":"c"},{"ad":"Topkapı Palace","tur":"saray","yil":1460,"yak":false,"k":"https://thecastlemap.com/castles/topkapi-palace/","d":"c"},{"ad":"Rumeli Hisarı","tur":"hisar","yil":1451,"yak":false,"k":"https://thecastlemap.com/castles/rumeli-hisari/","d":"c"},{"ad":"Yedikule Fortress","tur":"hisar","yil":1458,"yak":false,"k":"https://thecastlemap.com/castles/yedikule-fortress/","d":"c"},{"ad":"Kafes","tur":"saray","yil":null,"yak":false,"k":"https://thecastlemap.com/castles/kafes/","d":"c"}],[{"ad":"Gelibolu Kalesi","tur":"kale","not":"1354 depreminden önce de vardı","k":"https://castles.nl/gelibolu-castle","d":"b"}],[{"ad":"Edirne surları","tur":"hisar","not":"10. yüzyıl yazıtlı kule günümüze ulaştı","k":"https://www.thebyzantinelegacy.com/edirne","d":"b"},{"ad":"Edirne Palace","tur":"harabe","yil":1500,"yak":true,"k":"https://thecastlemap.com/castles/edirne-palace/","d":"c"}],[{"ad":"Walls of Thessaloniki","tur":"hisar","yil":-325,"yak":true,"k":"https://thecastlemap.com/castles/walls-of-thessaloniki/","d":"c"},{"ad":"Palace of Galerius","tur":"harabe","yil":298,"yak":false,"k":"https://thecastlemap.com/castles/palace-of-galerius/","d":"c"},{"ad":"White Tower of Thessaloniki","tur":"kale","yil":1500,"yak":true,"k":"https://thecastlemap.com/castles/white-tower-of-thessaloniki/","d":"c"},{"ad":"Fortress of Vardari","tur":"hisar","yil":1546,"yak":false,"k":"https://thecastlemap.com/castles/fortress-of-vardari/","d":"c"},{"ad":"Heptapyrgion","tur":"hisar","yil":null,"yak":false,"k":"https://thecastlemap.com/castles/heptapyrgion/","d":"c"}],[{"ad":"Kütahya Kalesi","tur":"kale","not":"Bizans yapısı; Germiyanoğulları kullandı","k":"https://islamansiklopedisi.org.tr/kutahya","d":"b"}],[{"ad":"Denizli Kalesi","tur":"kale","not":"13. yüzyıl başında yapıldı","k":"https://denizli.ktb.gov.tr/EN-251296/historical.html","d":"b"}],[],[{"ad":"Manisa Kalesi (Sandıkkale)","tur":"kale","not":"Saruhanoğulları 1313’te onarıp kullandı","k":"https://islamansiklopedisi.org.tr/manisa","d":"b"}],[],[{"ad":"Antalya surları","tur":"hisar","not":"Helenistik–Selçuklu dönemlerinden izler taşır","k":"https://en.wikipedia.org/wiki/Kalei%C3%A7i","d":"b"}],[],[{"ad":"Konya surları","tur":"hisar","not":"1220’lerde I. Alâeddin Keykubad yaptırdı; bugün yok","k":"https://en.wikipedia.org/wiki/Konya_citadel","d":"b"}],[{"ad":"Karaman Castle","tur":"harabe","yil":1125,"yak":true,"k":"https://thecastlemap.com/castles/karaman-castle/","d":"c"}],[{"ad":"Kastamonu Kalesi","tur":"kale","not":"Bizans yapısı; Candaroğulları onardı","k":"https://en.wikipedia.org/wiki/Kastamonu_Castle","d":"b"}],[{"ad":"Sinop Castle","tur":"kale","yil":750,"yak":true,"k":"https://thecastlemap.com/castles/sinop-castle/","d":"c"}],[{"ad":"Ankara Castle","tur":"kale","yil":650,"yak":true,"k":"https://thecastlemap.com/castles/ankara-castle/","d":"c"}],[{"ad":"Kayseri Castle","tur":"kale","yil":238,"yak":false,"k":"https://thecastlemap.com/castles/kayseri-castle/","d":"c"}],[{"ad":"Sivas Kalesi","tur":"kale","not":"Eski kale; Timur döneminde yıkıldı","k":"https://hurriyetdailynews.com/castle-restoration-in-turkeys-heartland-sheds-light-on-history-169494","d":"b"}],[{"ad":"Serdika surları","tur":"hisar","not":"6. yüzyılda güçlendirildi; 1300’deki durumu doğrulanamadı","k":"https://www.thebyzantinelegacy.com/sofia","d":"u"}],[{"ad":"Tsarevets","tur":"hisar","yil":1125,"yak":true,"k":"https://thecastlemap.com/castles/tsarevets/","d":"c"},{"ad":"Trapezitsa","tur":"hisar","yil":1110,"yak":false,"k":"https://thecastlemap.com/castles/trapezitsa/","d":"c"},{"ad":"Devingrad","tur":"hisar","yil":null,"yak":false,"k":"https://thecastlemap.com/castles/devingrad/","d":"c"}],[],[{"ad":"Üsküp Kalesi","tur":"kale","not":"6. yüzyılda yapıldı, 10–11. yüzyılda büyütüldü","k":"https://en.wikipedia.org/wiki/Skopje_Fortress","d":"b"},{"ad":"Skopje Fortress","tur":"hisar","yil":null,"yak":false,"k":"https://thecastlemap.com/castles/skopje-fortress/","d":"c"}],[],[{"ad":"Belgrade Fortress","tur":"hisar","yil":100,"yak":true,"k":"https://thecastlemap.com/castles/belgrade-fortress/","d":"c"},{"ad":"Zemun Fortress","tur":"harabe","yil":850,"yak":true,"k":"https://thecastlemap.com/castles/zemun-fortress/","d":"c"},{"ad":"Žrnov","tur":"harabe","yil":null,"yak":false,"k":"https://thecastlemap.com/castles/zrnov/","d":"c"}],[{"ad":"Acropolis of Athens","tur":"harabe","yil":-500,"yak":true,"k":"https://thecastlemap.com/castles/acropolis-of-athens/","d":"c"}]];
+</script>
+<script>/* Şehre özgü kale, sur ve köyler (ilk aşama: Anadolu ve Balkanlar).
+   Kayıtlar kale_veri.js'ten gelir; 3B tasarımların hepsi temsilîdir. */
+(()=>{
+const V=G.KALE_VERI;
+/* mimari aileler: taş rengi, kule kenar sayısı, çatı tipi ve rengi, tuğla şeridi, ev sıvası */
+const AILE={
+  bizans:{tas:'#c9b79c',kenar:4,cati:'mazgal',renk:'#9a4a32',serit:'#a4533a',ev:'#e3d3b5'},
+  selcuk:{tas:'#cdb184',kenar:8,cati:'koni',renk:'#2f7f86',serit:null,ev:'#d9bf92'},
+  bey:{tas:'#b4aa98',kenar:12,cati:'koni',renk:'#8c3b2a',serit:null,ev:'#d8c8a8'},
+  balkan:{tas:'#a9a79e',kenar:6,cati:'koni',renk:'#4d3a2c',serit:null,ev:'#e6e0d2'}
+};
+const AD={bizans:'Bizans üslubu',selcuk:'Selçuklu üslubu',bey:'Anadolu beylik üslubu',balkan:'Balkan üslubu'};
+/* şehir sırası SEHIR ile aynı */
+const AILESI='bey bizans bizans bizans bizans bizans bizans bizans bey bey bey bey bey bey bey selcuk selcuk bey bizans selcuk selcuk selcuk balkan balkan balkan balkan balkan balkan bizans'.split(' ');
+const TEPELI=[2,8,11,19,23,25,27,28]; /* yüksekte iç kalesi olan tasarımlar */
+const pilot=i=>i<V.length;
+const gorunen=(i,yil)=>pilot(i)?V[i].filter(k=>!k.yil||k.yil<=yil):[];
+const belgeli=i=>pilot(i)&&V[i].some(k=>k.d==='b'||(k.yil&&k.yil<=1300&&k.tur!=='saray'));
+const stil=i=>pilot(i)?AILE[AILESI[i]]:null;
+const cizilecek=(i,yil)=>pilot(i)?V[i].filter(k=>k.d==='c'&&k.yil&&k.yil<=yil).slice(0,3):[];
+
+/* yer(dx,dz): şehre göre zemin yüksekliği; su ise null */
+function harita(i,buyukluk,yil,yer){
+  const A=AILE[AILESI[i]],R=G.rng(i*131+7),L=[],p=G.p,B=G.box,C=(a,b,h,s)=>G.cyl(a,b,h,s);
+  const r=.95+buyukluk*.14,ex=i===18?1.45:1,ez=i===18?.65:1; /* Sinop: dar berzah boyunca */
+  const n=i===1?12:5+((i*3)%4),don=R()*6.3;
+  const kose=[...Array(n)].map((_,k)=>{const a=don+k/n*Math.PI*2,u=r*(i===1?1:.82+R()*.36);return[Math.cos(a)*u*ex,Math.sin(a)*u*ez]});
+  const h0=(x,z)=>Math.max(0,yer(x,z)??0);
+  const kule=(x,z,k,boy)=>{const y=h0(x,z);L.push(p(C(k,k*1.12,boy,A.kenar),A.tas,x,y+boy/2,z,0,Math.PI/4));
+    if(A.cati==='koni')L.push(p(G.cone(k*1.35,k*2,A.kenar),A.renk,x,y+boy+k,z,0,Math.PI/4));
+    else for(let m=0;m<4;m++)L.push(p(B(k*.5,k*.5,k*.5),A.tas,x+Math.cos(m*1.571+.785)*k*.7,y+boy+k*.2,z+Math.sin(m*1.571+.785)*k*.7))};
+  const sur=(olc,yuk,kalin)=>{for(let k=0;k<n;k++){const[a,b]=kose[k],[c,d]=kose[(k+1)%n],dx=(c-a)*olc,dz=(d-b)*olc,boy=Math.hypot(dx,dz),mx=(a+c)/2*olc,mz=(b+d)/2*olc,y=h0(mx,mz),aci=-Math.atan2(dz,dx);
+      const kapi=i===1?k%3===0:k===0;
+      L.push(p(B(boy,yuk,kalin),A.tas,mx,y+yuk/2,mz,0,aci));
+      if(A.serit)L.push(p(B(boy*1.01,yuk*.14,kalin*1.1),A.serit,mx,y+yuk*.55,mz,0,aci));
+      if(kapi)L.push(p(B(.2,yuk*.8,kalin*1.25),'#3a2616',mx,y+yuk*.4,mz,0,aci));
+      for(let m=0,s=Math.floor(boy/.22);m<=s;m++){const t=(m+.5)/(s+1);L.push(p(B(.09,.1,kalin),A.tas,(a+(c-a)*t)*olc,y+yuk+.05,(b+(d-b)*t)*olc,0,aci))}
+      kule(a*olc,b*olc,.13+buyukluk*.008,yuk*1.55+R()*.1)}};
+  sur(1,.36+buyukluk*.035,.12);
+  if(i===4)sur(1.22,.26,.1); /* İstanbul: çifte sur */
+  /* iç kale */
+  let ty=h0(0,0);
+  if(TEPELI.includes(i)||i===15){L.push(p(C(r*.42,r*.62,.5,9),'#7d7458',0,ty+.25,0));ty+=.5}
+  L.push(p(B(.5,.55+buyukluk*.06,.42),A.tas,0,ty+.28+buyukluk*.03,0,0,don));
+  if(A.cati==='mazgal')L.push(p(new THREE.SphereGeometry(.22,12,6,0,7,0,Math.PI/2),A.renk,0,ty+.55+buyukluk*.06,0));
+  else L.push(p(G.cone(.4,.38,A.kenar===4?4:8),A.renk,0,ty+.74+buyukluk*.06,0,0,don+.785));
+  for(let k=0,m=A.kenar===4?2:1+i%3;k<m;k++){const a=don+1+k*2.3;kule(Math.cos(a)*.36,Math.sin(a)*.36,.1,ty-h0(0,0)+.75+buyukluk*.05)}
+  const ev=(x,z,s,ry)=>{const y=h0(x,z),h=s*(.7+R()*.5);L.push(p(B(s,h,s*.8),A.ev,x,y+h/2,z,0,ry));L.push(p(G.cone(s*.75,s*.5,4),A.renk,x,y+h+s*.22,z,0,ry+.785))};
+  for(let k=0;k<6+buyukluk*5;k++){const a=R()*6.3,u=.48+R()*(r*.78-.5);ev(Math.cos(a)*u*ex,Math.sin(a)*u*ez,.13+R()*.05,R()*3)}
+  /* köyler: adsız ve temsilîdir; su üstüne kurulmaz */
+  let koy=0;
+  for(let d=0,a=R()*6.3;d<24&&koy<2+buyukluk%3+(i%2);d++,a+=2.4){const u=r*1.3+1.1+R()*1.3,x=Math.cos(a)*u,z=Math.sin(a)*u;
+    if(yer(x,z)===null)continue;koy++;
+    for(let k=0;k<3+(R()*4|0);k++){const ax=x+(R()-.5)*.8,az=z+(R()-.5)*.8;if(yer(ax,az)!==null)ev(ax,az,.12,R()*3)}
+    const tx=x+.65,tz=z+.2;if(yer(tx,tz)!==null)L.push(p(B(.55,.03,.45),['#b99a45','#7c8f3e','#8a6a3c'][koy%3],tx,h0(tx,tz)+.03,tz,0,a))}
+  /* kayıtlı yapılar: türüne göre ayrı biçim, konumu temsilîdir */
+  cizilecek(i,yil).forEach((k,j)=>{let x,z;for(let d=0;d<8;d++){const a=don+2+j*2.1+d*.8;x=Math.cos(a)*(r*1.25+.55);z=Math.sin(a)*(r*1.25+.55);if(yer(x,z)!==null)break}
+    const y=h0(x,z);
+    if(k.tur==='kale'){L.push(p(B(.3,.7,.3),A.tas,x,y+.35,z));L.push(p(G.cone(.28,.3,4),A.renk,x,y+.85,z,0,.785))}
+    else if(k.tur==='hisar'){for(const[a,b]of[[-1,-1],[1,-1],[1,1],[-1,1]])kule(x+a*.26,z+b*.26,.09,.48);for(const s of[-1,1]){L.push(p(B(.52,.28,.07),A.tas,x,y+.14,z+s*.26));L.push(p(B(.07,.28,.52),A.tas,x+s*.26,y+.14,z))}}
+    else if(k.tur==='saray'){L.push(p(B(.9,.08,.55),'#d9d0bc',x,y+.04,z));for(let c=0;c<6;c++)L.push(p(C(.035,.035,.32,8),'#ece6d6',x-.35+c*.14,y+.24,z+.22));L.push(p(B(.85,.32,.32),'#e6dcc4',x,y+.24,z-.08));L.push(p(new THREE.SphereGeometry(.18,12,6,0,7,0,Math.PI/2),'#5f7f96',x,y+.4,z-.08))}
+    else{for(let c=0;c<5;c++){const h=.1+R()*.35;L.push(p(C(.045,.05,h,7),'#b9b0a0',x-.3+c*.15,y+h/2,z+(c%2)*.18))}L.push(p(B(.45,.18,.08),'#a49a88',x,y+.09,z-.2,0,.2));L.push(p(C(.05,.05,.3,7),'#b9b0a0',x+.1,y+.05,z+.3,0,0,1.571))}
+  });
+  return G.merge(L);
+}
+
+const TURAD={kale:'Kale',hisar:'Hisar',saray:'Saray',harabe:'Harabe'};
+const etiket=k=>k.d==='b'?'belgeli: 1300 dolaylarında vardı':k.d==='u'?'1300’deki durumu doğrulanamadı':!k.yil?'yapım yılı bilinmiyor':'yapım '+(k.yak?'yaklaşık ':'')+(k.yil<0?'MÖ '+-k.yil:k.yil)+(k.tur==='harabe'?' · bugün harabe':'');
+/* bilgi paneli; kacis: metin kaçışlama */
+function bilgi(i,yil,kacis){
+  if(!pilot(i))return'';
+  const L=gorunen(i,yil);
+  return'<h3>Kale ve yapılar</h3>'+(L.length?'<ul>'+L.map(k=>'<li><b>'+kacis(k.ad)+'</b> · '+TURAD[k.tur]+'<br><small>'+etiket(k)+(k.not?'. '+kacis(k.not):'')+' · <a href="'+kacis(k.k)+'" target="_blank" rel="noopener" style="color:inherit">kaynak</a></small></li>').join('')+'</ul>':'<p>Bu şehir için doğrulanmış kayıt yok.</p>')+
+    '<p><small>Haritadaki model ve köyler temsilîdir ('+AD[AILESI[i]]+'). Veri: CastleMap (CC0) ve belirtilen kaynaklar.</small></p>';
+}
+G.Kale={pilot,gorunen,cizilecek,belgeli,stil,harita,bilgi};
+})();
+</script>
 <script>
 /* 3B meydan savaşı ve kuşatma */
 const Savas=(()=>{
@@ -999,22 +1080,27 @@ function cevre(dt){
   if(olur(20))ates.at({x:kahraman.x+R()*30,y:kahraman.y+.5+Math.random()*5,z:kahraman.z+R()*44-10,vx:.5+R(),vy:R()*.5,vz:R()*.6,omur:4,b0:.1,b1:.08,r:1,g:.88,b:.55,a:.65,sur:0});
   if(duvarZ===null){const s=G.zaman.value;for(const k of['map','normalMap','roughnessMap'])G.M.su[k].offset.set(s*.035,Math.sin(s*.4)*.03)}
 }
+function kaleTasi(){if(!cfg.kale)return G.M.tas;const m=G.M.tas.clone();m.color.copy(G.lin(cfg.kale.tas));return m}
 function surKur(){
-  const tasM=G.M.tas,ah=G.M.ahsap;
+  const K=cfg.kale,tasM=kaleTasi(),ah=G.M.ahsap,catiM=new THREE.MeshStandardMaterial({color:G.lin(K?K.renk:'#8c3b2a'),roughness:.7}),kenar=K?K.kenar:12;
   for(let i=0;i<SZ;i++){
     const x=(i-(SZ-1)/2)*SW,kapi=i===11,gr=new THREE.Group();gr.position.set(x,0,duvarZ);sahne.add(gr);
     if(kapi){G.mesh(G.box(SW,SH*.72,.5),ah,0,SH*.36,0,gr);for(const s of[-1,1])G.mesh(G.box(SW,.22,.66),G.M.demir,0,SH*.36+s*1.2,0,gr);G.mesh(G.box(SW,SH*.3,2.2),tasM,0,SH*.9,0,gr)}
     else{G.mesh(G.box(SW,SH,2),tasM,0,SH/2,0,gr);for(let j=0;j<3;j++)G.mesh(G.box(1.1,1,2.1),tasM,-2+j*2,SH+.5,0,gr)}
-    if(i%4===2){G.mesh(G.cyl(2.4,2.8,SH+3,12),tasM,-SW/2,(SH+3)/2,0,gr);G.mesh(G.cone(2.9,3,12),new THREE.MeshStandardMaterial({color:G.lin('#8c3b2a'),roughness:.7}),-SW/2,SH+4.5,0,gr)}
+    if(i%4===2){G.mesh(G.cyl(2.4,2.8,SH+3,kenar),tasM,-SW/2,(SH+3)/2,0,gr).rotation.y=Math.PI/4;
+      if(!K||K.cati==='koni')G.mesh(G.cone(2.9,3,kenar),catiM,-SW/2,SH+4.5,0,gr).rotation.y=Math.PI/4;
+      else for(const[a,b]of[[-1,-1],[1,-1],[1,1],[-1,1]])G.mesh(G.box(1,1,1),tasM,-SW/2+a*1.2,SH+3.4,b*1.2,gr)}
+    if(K&&K.serit&&!kapi)G.mesh(G.box(SW,.5,2.08),new THREE.MeshStandardMaterial({color:G.lin(K.serit),roughness:.85}),0,SH*.55,0,gr)
     const can=Math.round((kapi?KAPI_CAN:SUR_CAN)*(1+(cfg.sur||0)*.35));
     if(i%4===2)kuleler.push({x:x-SW/2,i,dolum:1+kuleler.length*.3});
-    surlar.push({x,kapi,can,tam:can,gr,acik:false});
+    const ilk=Math.round(can*(1-.6*(cfg.surHasar||0)));
+    surlar.push({x,kapi,can:ilk,ilk,tam:can,gr,acik:false});
   }
 }
 /* taşlar ve renkli parçalar ayrı ayrı tek geometride birleşir: toplam iki çizim çağrısı */
 function kaleKur(){
   const tas=[],renkli=[],Z=kaleZ(),on=cfg.savunan===1?1:-1; /* kapı sura bakar */
-  const bayrak=cfg.savunan===1?cfg.dusmanRenk:cfg.benimRenk,kiremit='#8c3b2a',ahsap='#54391f',koyu='#241c16';
+  const bayrak=cfg.savunan===1?cfg.dusmanRenk:cfg.benimRenk,kiremit=cfg.kale?cfg.kale.renk:'#8c3b2a',ahsap='#54391f',koyu='#241c16';
   const T=(g,x,y,z,ry=0)=>tas.push(G.p(g,'#ffffff',x,y,z,0,ry,0)),K=(g,renk,x,y,z,ry=0)=>renkli.push(G.p(g,renk,x,y,z,0,ry,0));
   const mazgal=(x0,z0,x1,z1,h)=>{const n=Math.floor(Math.hypot(x1-x0,z1-z0)/2);for(let i=0;i<=n;i++)T(G.box(.9,.8,.9),x0+(x1-x0)*i/n,h+.4,z0+(z1-z0)*i/n)};
   const kule=(x,z,r,h)=>{T(G.cyl(r,r*1.15,h,10),x,h/2,z);K(G.cone(r*1.3,r*1.4,10),kiremit,x,h+r*.7,z);
@@ -1042,7 +1128,7 @@ function kaleKur(){
     K(G.box(1,1.6,.1),koyu,x+Math.sin(ry)*on*(boy/2+.03),.8,z+Math.cos(ry)*on*(boy/2+.03),ry);
     yapilar.push({x,z,r:Math.max(en,boy)*.55});
   }
-  for(const[L,mat]of[[tas,G.M.tas],[renkli,G.vmat(.85)]]){const m=G.mesh(G.merge(L),mat,0,0,0,sahne);m.name='yerlesim'}
+  for(const[L,mat]of[[tas,kaleTasi()],[renkli,G.vmat(.85)]]){const m=G.mesh(G.merge(L),mat,0,0,0,sahne);m.name='yerlesim'}
 }
 function surVur(s,d){
   if(s.acik)return;s.can-=d;
@@ -1333,7 +1419,8 @@ function bitir(kazandi){
     kalan[t].top=toplar.filter(x=>x.takim===t&&x.can>0).length+Math.max(0,(ilk[t].top||0)-8);
   }
   if(!kazandi)kalan[0].top=0;
-  cfg.bitince({kazandi,kalan:kalan[0],dusmanKalan:kalan[1],yarali:!canli(kahraman)});
+  const yikim=surlar.reduce((a,s)=>a+s.ilk-Math.max(0,s.can),0)/(KAPI_CAN+3*SUR_CAN);
+  cfg.bitince({surHasar:surlar.length?Math.min(1,(cfg.surHasar||0)+yikim):undefined,kazandi,kalan:kalan[0],dusmanKalan:kalan[1],yarali:!canli(kahraman)});
 }
 /* sahneye özel geometri, malzeme, gölge ve gökyüzü dokusunu bırakır; ortak G.M malzemeleri kalır */
 function sahneSil(){
@@ -1491,7 +1578,7 @@ function yakinKur(q){
   if(G.Post.ayar)for(const m of gr.children)if(m.material)m.material.needsUpdate=true;
 }
 
-let suN,sahne,kam,su,kit,duman,bayrak=[],halka=[],evler=[],direk=[],ordu={x:0,z:0,h:0,yur:0,faz:0},secim,hedef={x:14,z:2,d:62},benimRenk='#b3261e';
+let suN,sahne,kam,su,kit,duman,bayrak=[],halka=[],evler=[],direk=[],detay=[],yil=1300,detayM=null,ordu={x:0,z:0,h:0,yur:0,faz:0},secim,hedef={x:14,z:2,d:62},benimRenk='#b3261e';
 function sehirGeo(b){
   const R=G.rng(b*97+3),L=[],tas='#cfc3a8',r=.55+b*.14;
   for(let i=0;i<10;i++){const a=i/10*Math.PI*2;L.push(G.p(G.box(r*.66,.35+b*.04,.14),tas,Math.cos(a)*r,.18,Math.sin(a)*r,0,-a+Math.PI/2));
@@ -1525,6 +1612,17 @@ function haritaKur(){
   secim=new THREE.Mesh(new THREE.TorusGeometry(2.4,.12,6,48),new THREE.MeshBasicMaterial({color:0xffe28a}));secim.rotation.x=Math.PI/2;sahne.add(secim);secim.visible=false;
   duman=new G.Parcacik(sahne,500,false);kit=new G.Kit(sahne,8);
 }
+function detayKur(i){
+  const[x,z]=merkez[i],y=yukseklik(x,z);
+  const geo=G.Kale.harita(i,SEHIR[i][4],yil,(dx,dz)=>{const h=yukseklik(x+dx,z+dz);return h<.15?null:h-y});
+  detay[i]=G.mesh(geo,detayM||(detayM=G.vmat(.85)),x,y-.05,z,sahne);
+}
+/* yıl ilerledikçe yapımı tamamlanan kayıtlar haritada belirir */
+function yilAyarla(y){
+  if(y===yil)return;
+  detay.forEach((m,i)=>{if(m&&G.Kale.cizilecek(i,y).length!==G.Kale.cizilecek(i,yil).length){sahne.remove(m);m.geometry.dispose();detay[i]=null}});
+  yil=y;
+}
 function renkle(sahipler,renkOf,ben){
   benimRenk=ben;
   sahipler.forEach((o,i)=>{const c=G.lin(renkOf(o));bayrak[i].material.color.copy(c);halka[i].material.color.copy(c)});
@@ -1539,6 +1637,7 @@ function haritaGuncelle(dt){
   zaman+=dt;G.zaman.value=zaman;
   suN.offset.set(zaman*.06,zaman*.04);
   const d=hedef.d,uzakta=d>260;
+  /* şehir ayrıntıları da aynı kural: yakında, karede en çok bir kurulum */
   /* yaklaşınca ayrıntılı parçalar kurulur (karede en çok bir tane) */
   let kurdu=false;
   for(const q of parcalar){
@@ -1547,7 +1646,10 @@ function haritaGuncelle(dt){
     q.uzak.visible=!(yakin&&q.yakin);if(q.yakin)q.yakin.visible=yakin}
   const k=G.kis(d/150,1,34);
   for(let i=0;i<halka.length;i++){const g=Math.abs(halka[i].position.x-hedef.x)<d*1.3+40&&!uzakta;
-    evler[i].visible=direk[i].visible=bayrak[i].visible=g;halka[i].scale.set(k,k,uzakta?3:1);halka[i].visible=g||uzakta;
+    const yakin=g&&d<110&&G.Kale.pilot(i)&&Math.hypot(halka[i].position.x-hedef.x,halka[i].position.z-hedef.z)<d*1.1+20;
+    if(yakin&&!detay[i]&&!kurdu){detayKur(i);kurdu=true}
+    const ayrinti=!!(yakin&&detay[i]);if(detay[i])detay[i].visible=ayrinti;
+    evler[i].visible=g&&!ayrinti;direk[i].visible=bayrak[i].visible=g;const o=ayrinti?k*1.5:k;halka[i].scale.set(o,o,uzakta?3:1);halka[i].visible=g||uzakta;
     if(g){const p=bayrak[i].geometry.attributes.position;for(let j=0;j<p.count;j++){const x=p.getX(j)+.45;p.setZ(j,Math.sin(x*6-zaman*5+i)*.12*x)}p.needsUpdate=true}}
   if(yuruyus){const y=yuruyus;y.t+=dt/y.sure;const t=Math.min(1,y.t);ordu.x=y.ax+(y.bx-y.ax)*t;ordu.z=y.az+(y.bz-y.az)*t;ordu.h=Math.atan2(y.bx-y.ax,y.bz-y.az);ordu.yur=1;ordu.faz+=dt*11;
     if(Math.random()<dt*25)duman.at({x:ordu.x+(Math.random()-.5),y:Math.max(.1,yukseklik(ordu.x,ordu.z))+.2,z:ordu.z+(Math.random()-.5),vy:.4,omur:1.3,b0:.4,b1:1.6,r:.75,g:.66,b:.5,a:.55});
@@ -1612,7 +1714,7 @@ function sarayGuncelle(dt){
   const dar=sKam.aspect<1;sKam.position.set(Math.sin(sT*.18)*1.4,dar?5.8:4.4,dar?11:6.5);sKam.lookAt(0,dar?1.3:1.9,-6);
   const l=saray.userData.gunes;l.position.set(8,18,10);l.target.position.set(0,0,-4);
 }
-return{DEVLET,SEHIR,dunyaGorunum,get uzaklik(){return hedef.d},haritaKur,haritaGuncelle,sarayKur,sarayGuncelle,heyet,renkle,orduKoy,yuru,kaydir,yakinlas,sec,ekran,odak,
+return{yilAyarla,detayVar:i=>!!detay[i]&&detay[i].visible,DEVLET,SEHIR,dunyaGorunum,get uzaklik(){return hedef.d},haritaKur,haritaGuncelle,sarayKur,sarayGuncelle,heyet,renkle,orduKoy,yuru,kaydir,yakinlas,sec,ekran,odak,
   get yuruyor(){return!!yuruyus},get sahne(){return sahne},get kam(){return kam},get saray(){return saray},get sKam(){return sKam}};
 })();
 
@@ -1707,6 +1809,8 @@ function yonetimAyi(){
   S.moral+=Math.sign(50-S.moral)*Math.min(3,Math.abs(50-S.moral));
   if(S.huzur<20&&Math.random()<.15){const L=benimSehir(),i=L[Math.random()*L.length|0];if(i!==undefined){const g=S.sehir[i].g;for(const t of TUR)g[t]=Math.floor((g[t]||0)*.7);S.akce=Math.max(0,S.akce-200);gunluk(C[i][0]+' halkı ağır vergiye isyan etti!')}}
 }
+/* ---------- surlar: şehre göre seviye, kuşatma hasarı kalıcıdır ve aylarla onarılır ---------- */
+const surSeviye=i=>Math.max(0,C[i][4]-3)+(G.Kale.belgeli(i)?1:0);
 /* ---------- ekonomi ve ay ---------- */
 function gelir(){
   let g=0;for(const i of benimSehir()){const v=pasa(S.sehir[i].vali);g+=(C[i][4]*150)*(v?1+v.idare*.08:1)}
@@ -1738,6 +1842,7 @@ function devletEkonomisi(){
 }
 function ayGecir(){
   S.ay++;S.akce+=gelir()-gider();yonetimAyi();
+  for(const s of S.sehir)if(s.hasar)s.hasar=Math.max(0,Math.round((s.hasar-.12)*100)/100);
   if(S.akce<0){for(const k in B)if(k!=='top')S.ordu[k]=Math.floor(S.ordu[k]*.9);S.akce=0;gunluk('Hazine boş! Ulufe alamayan askerlerin bir kısmı dağıldı.')}
   const k=S.yapi.kisla,artis={azap:8+k*6,yaya:4+k*4,okcu:4+k*4,akinci:2+k*2,sipahi:1+k,yeniceri:k,top:.25};
   for(const t in artis)S.havuz[t]=Math.min(artis[t]*5,S.havuz[t]+artis[t]);
@@ -1772,12 +1877,13 @@ function sonrakiIs(){
   if(S.kuyruk.length){const q=S.kuyruk[0],s=S.sehir[q.h];if(s.o!=='ben'){S.kuyruk.shift();seferDon(q,q.ordu);return}
     const burada=S.konum===q.h,sav=topla(s.g,burada?S.ordu:bos());
     modal(C[q.h][0]+' kuşatma altında','<p>'+D[q.d][0]+' '+sayi(q.ordu)+' askerle saldırıyor. Savunmada '+sayi(sav)+' asker var'+(burada?' ve ordunun başındasın.':'.')+'</p>',[
-      ['3B komuta et',()=>{S.kuyruk.shift();savas({benim:sav,dusman:q.ordu,d:q.d,kusatma:true,savunan:0,tohum:q.h},r=>savunmaSonu(q,burada,sav,r))}],
+      ['3B komuta et',()=>{S.kuyruk.shift();savas({benim:sav,dusman:q.ordu,d:q.d,kusatma:true,savunan:0,tohum:q.h,sehir:q.h},r=>savunmaSonu(q,burada,sav,r))}],
       ['Otomatik çöz',()=>{S.kuyruk.shift();const r=oto(sav,q.ordu,1.4+S.yapi.sur*.2,false);savunmaSonu(q,burada,sav,r);ciz();sonrakiIs()}]])}
 }
 const topla=(a,b)=>{const r=bos();for(const k in r)r[k]=(a[k]||0)+(b[k]||0);return r};
 function savunmaSonu(q,burada,once,r){
   const s=S.sehir[q.h];
+  s.hasar=r.surHasar!==undefined?r.surHasar:Math.min(1,(s.hasar||0)+.25);
   if(r.kazandi){const k=Object.assign(bos(),r.kalan);seferDon(q,r.dusmanKalan);
     if(burada){const oran={};for(const t in k){const o=once[t]?k[t]/once[t]:0;oran[t]=o;s.g[t]=Math.round(s.g[t]*o);S.ordu[t]=Math.round(S.ordu[t]*o)}}else s.g=k;
     S.akce+=200;gunluk(C[q.h][0]+' savunuldu, düşman püskürtüldü.')}
@@ -1794,12 +1900,13 @@ function oto(ben,dusman,carpan,saldiran){
 /* ---------- savaşa giriş ---------- */
 function savas(c,bitince){
   mod='savas';document.body.classList.add('savasta');$('#yukle').hidden=false;
-  setTimeout(()=>{Savas.baslat({benim:c.benim,dusman:c.dusman,benimRenk:S.renk,dusmanRenk:c.d?D[c.d][1]:'#3a3a3a',kusatma:c.kusatma,dusmanD:c.d,savunan:c.savunan,sur:c.savunan===0?S.yapi.sur:(c.sur||0),serdar:serdar()?serdar().savas:0,moral:moralEtki(),tohum:c.tohum||1,
+  setTimeout(()=>{Savas.baslat({benim:c.benim,dusman:c.dusman,benimRenk:S.renk,dusmanRenk:c.d?D[c.d][1]:'#3a3a3a',kusatma:c.kusatma,dusmanD:c.d,savunan:c.savunan,sur:c.savunan===0?S.yapi.sur+(c.sehir===undefined?0:surSeviye(c.sehir)):(c.sur||0),kale:c.sehir===undefined?null:G.Kale.stil(c.sehir),surHasar:c.sehir===undefined?0:S.sehir[c.sehir].hasar||0,serdar:serdar()?serdar().savas:0,moral:moralEtki(),tohum:c.tohum||1,
     bitince:r=>{const say=o=>sayi(o);setTimeout(()=>modal(r.kazandi?'Zafer!':'Bozgun','<p>Senden kalan: <b>'+say(r.kalan)+'</b> / '+say(c.benim)+'<br>Düşmandan kalan: <b>'+say(r.dusmanKalan)+'</b> / '+say(c.dusman)+(r.yarali?'<br>Savaşta yaralandın, hekimler seni kurtardı.':'')+'</p>',[['Haritaya dön',()=>{Savas.kapat();mod='harita';document.body.classList.remove('savasta');bitince(r);boyut();ciz();sonrakiIs()}]]),600)}});
     G.Post.uygula([Savas.sahne]);taktikPaneli(true);boyut();$('#yukle').hidden=true},60);
 }
 function fetih(i,r){
   const s=S.sehir[i],d=s.o;
+  if(r.surHasar!==undefined)s.hasar=r.surHasar;
   if(r.kazandi){const k=Object.assign(bos(),r.kalan);s.o='ben';s.g=bos();for(const t of['azap','yaya','okcu']){const n=Math.round(k[t]*.25);s.g[t]=n;k[t]-=n}S.ordu=k;s.vali=null;
     const g=C[i][4]*350;S.akce+=g;gunluk(C[i][0]+' fethedildi! Ganimet '+g+' akçe.');
     if(!devletSehir(d).length){S.iliski[d].savas=false;gunluk(D[d][0]+' tarihe karıştı.')}
@@ -1812,8 +1919,8 @@ function kusat(i,otomatik){
   if(sayi(S.ordu)-S.ordu.top<5)return toast('Kuşatma için en az 5 asker gerek.');
   if(!il.savas){il.savas=true;il.ittifak=false;il.p=Math.min(il.p,-50);gunluk(D[s.o][0]+' devletine savaş ilan ettin.')}
   const sav=Object.assign(bos(),s.g);
-  if(otomatik){const r=oto(S.ordu,sav,1.8+C[i][4]*.12,true);fetih(i,r);toast(r.kazandi?C[i][0]+' fethedildi!':'Kuşatma püskürtüldü.');ciz();sonrakiIs();return}
-  savas({benim:Object.assign(bos(),S.ordu),dusman:sav,d:s.o,kusatma:true,savunan:1,sur:C[i][4]>=4?C[i][4]-3:0,tohum:i},r=>fetih(i,r));
+  if(otomatik){const h=s.hasar||0,r=oto(S.ordu,sav,(1.8+C[i][4]*.12)*(1-.3*h),true);r.surHasar=Math.min(1,h+.25);fetih(i,r);toast(r.kazandi?C[i][0]+' fethedildi!':'Kuşatma püskürtüldü.');ciz();sonrakiIs();return}
+  savas({benim:Object.assign(bos(),S.ordu),dusman:sav,d:s.o,kusatma:true,savunan:1,sur:surSeviye(i),sehir:i,tohum:i},r=>fetih(i,r));
 }
 function eskiya(){
   if(S.av===S.ay)return toast('Bu ay çevredeki eşkıyayı zaten temizledin.');
@@ -1838,7 +1945,7 @@ const dz=(ad,arg,t,pasif)=>'<button data-is="'+ad+'" data-a="'+arg+'"'+(pasif?' 
 const asker=a=>Object.keys(B).filter(k=>a[k]>0).map(k=>a[k]+' '+B[k].ad).join(', ')||'yok';
 function panelHarita(){
   const i=sec??S.konum,s=S.sehir[i],c=C[i],il=S.iliski[s.o];
-  let h='<h2><i style="background:'+renk(s.o)+'"></i>'+c[0]+'</h2><p>'+kacis(devAd(s.o))+(il?(il.vasal?' · vasalın':il.ittifak?' · müttefik':il.savas?' · savaşta':''):'')+'<br>Garnizon '+sayi(s.g)+' asker · büyüklük '+'●'.repeat(c[4])+'</p><div class="sira">';
+  let h='<h2><i style="background:'+renk(s.o)+'"></i>'+c[0]+'</h2><p>'+kacis(devAd(s.o))+(il?(il.vasal?' · vasalın':il.ittifak?' · müttefik':il.savas?' · savaşta':''):'')+'<br>Garnizon '+sayi(s.g)+' asker · büyüklük '+'●'.repeat(c[4])+'<br>Sur seviyesi '+surSeviye(i)+(s.hasar?' · hasar %'+Math.round(s.hasar*100):'')+'</p><div class="sira">';
   if(i!==S.konum)h+=dz('yuru',i,'Orduyla yürü ('+yolAy(S.konum,i)+' ay)');
   else if(s.o==='ben'){h+=dz('birak',i,'Garnizona asker bırak')+dz('al',i,'Garnizondan asker al')+dz('sekme','ordu','Asker topla')+dz('eskiya',i,'Eşkıya avla (3B)')}
   else{const dost=il.vasal||il.ittifak;h+=dz('kusat',i,'Kuşat (3B savaş)',dost)+dz('oto',i,'Otomatik kuşat',dost)+dz('eskiya',i,'Eşkıya avla (3B)')}
@@ -1846,6 +1953,7 @@ function panelHarita(){
   if(s.o==='ben'){const v=pasa(s.vali),bosta=S.pasalar.filter(p=>p.isde&&p.id!==S.vezir&&p.id!==S.serdar&&!S.sehir.some(x=>x.vali===p.id));
     h+='<p>Vali: '+(v?v.ad+' (idare '+v.idare+') '+dz('valial',i,'Görevden al'):'yok'+(bosta.length?'':' · Divandan paşa al'))+'</p>';
     if(!v&&bosta.length)h+='<div class="sira">'+bosta.map(p=>dz('vali',i+':'+p.id,p.ad+' (idare '+p.idare+')')).join('')+'</div>'}
+  h+=G.Kale.bilgi(i,1300+(S.ay/12|0),kacis);
   h+='<h3>Vakayiname</h3><ul>'+S.gunluk.slice(0,6).map(g=>'<li>'+kacis(g)+'</li>').join('')+'</ul>';
   return h;
 }
@@ -1891,7 +1999,7 @@ function ciz(){
   $('#akce').textContent=Math.round(S.akce)+' akçe';$('#ordusay').textContent=sayi(S.ordu)+' asker · '+toplamHakim()+' şehir';
   $('#panel').dataset.s=sekme;$('#panel').innerHTML={harita:panelHarita,ordu:panelOrdu,divan:panelDivan,dip:panelDip}[sekme]();
   document.querySelectorAll('[data-sekme]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sekme===sekme));
-  Dunya.renkle(S.sehir.map(s=>s.o),renk,S.renk);Dunya.sec(sec??S.konum);
+  Dunya.yilAyarla(1300+(S.ay/12|0));Dunya.renkle(S.sehir.map(s=>s.o),renk,S.renk);Dunya.sec(sec??S.konum);
   if(mod!=='savas'){mod=sekme==='divan'?'saray':'harita';if(mod==='saray')heyetKur();boyut()}
 }
 const IS={

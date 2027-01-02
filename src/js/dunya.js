@@ -134,7 +134,7 @@ function yakinKur(q){
   if(G.Post.ayar)for(const m of gr.children)if(m.material)m.material.needsUpdate=true;
 }
 
-let suN,sahne,kam,su,kit,duman,bayrak=[],halka=[],evler=[],direk=[],ordu={x:0,z:0,h:0,yur:0,faz:0},secim,hedef={x:14,z:2,d:62},benimRenk='#b3261e';
+let suN,sahne,kam,su,kit,duman,bayrak=[],halka=[],evler=[],direk=[],detay=[],yil=1300,detayM=null,ordu={x:0,z:0,h:0,yur:0,faz:0},secim,hedef={x:14,z:2,d:62},benimRenk='#b3261e';
 function sehirGeo(b){
   const R=G.rng(b*97+3),L=[],tas='#cfc3a8',r=.55+b*.14;
   for(let i=0;i<10;i++){const a=i/10*Math.PI*2;L.push(G.p(G.box(r*.66,.35+b*.04,.14),tas,Math.cos(a)*r,.18,Math.sin(a)*r,0,-a+Math.PI/2));
@@ -168,6 +168,17 @@ function haritaKur(){
   secim=new THREE.Mesh(new THREE.TorusGeometry(2.4,.12,6,48),new THREE.MeshBasicMaterial({color:0xffe28a}));secim.rotation.x=Math.PI/2;sahne.add(secim);secim.visible=false;
   duman=new G.Parcacik(sahne,500,false);kit=new G.Kit(sahne,8);
 }
+function detayKur(i){
+  const[x,z]=merkez[i],y=yukseklik(x,z);
+  const geo=G.Kale.harita(i,SEHIR[i][4],yil,(dx,dz)=>{const h=yukseklik(x+dx,z+dz);return h<.15?null:h-y});
+  detay[i]=G.mesh(geo,detayM||(detayM=G.vmat(.85)),x,y-.05,z,sahne);
+}
+/* yıl ilerledikçe yapımı tamamlanan kayıtlar haritada belirir */
+function yilAyarla(y){
+  if(y===yil)return;
+  detay.forEach((m,i)=>{if(m&&G.Kale.cizilecek(i,y).length!==G.Kale.cizilecek(i,yil).length){sahne.remove(m);m.geometry.dispose();detay[i]=null}});
+  yil=y;
+}
 function renkle(sahipler,renkOf,ben){
   benimRenk=ben;
   sahipler.forEach((o,i)=>{const c=G.lin(renkOf(o));bayrak[i].material.color.copy(c);halka[i].material.color.copy(c)});
@@ -182,6 +193,7 @@ function haritaGuncelle(dt){
   zaman+=dt;G.zaman.value=zaman;
   suN.offset.set(zaman*.06,zaman*.04);
   const d=hedef.d,uzakta=d>260;
+  /* şehir ayrıntıları da aynı kural: yakında, karede en çok bir kurulum */
   /* yaklaşınca ayrıntılı parçalar kurulur (karede en çok bir tane) */
   let kurdu=false;
   for(const q of parcalar){
@@ -190,7 +202,10 @@ function haritaGuncelle(dt){
     q.uzak.visible=!(yakin&&q.yakin);if(q.yakin)q.yakin.visible=yakin}
   const k=G.kis(d/150,1,34);
   for(let i=0;i<halka.length;i++){const g=Math.abs(halka[i].position.x-hedef.x)<d*1.3+40&&!uzakta;
-    evler[i].visible=direk[i].visible=bayrak[i].visible=g;halka[i].scale.set(k,k,uzakta?3:1);halka[i].visible=g||uzakta;
+    const yakin=g&&d<110&&G.Kale.pilot(i)&&Math.hypot(halka[i].position.x-hedef.x,halka[i].position.z-hedef.z)<d*1.1+20;
+    if(yakin&&!detay[i]&&!kurdu){detayKur(i);kurdu=true}
+    const ayrinti=!!(yakin&&detay[i]);if(detay[i])detay[i].visible=ayrinti;
+    evler[i].visible=g&&!ayrinti;direk[i].visible=bayrak[i].visible=g;const o=ayrinti?k*1.5:k;halka[i].scale.set(o,o,uzakta?3:1);halka[i].visible=g||uzakta;
     if(g){const p=bayrak[i].geometry.attributes.position;for(let j=0;j<p.count;j++){const x=p.getX(j)+.45;p.setZ(j,Math.sin(x*6-zaman*5+i)*.12*x)}p.needsUpdate=true}}
   if(yuruyus){const y=yuruyus;y.t+=dt/y.sure;const t=Math.min(1,y.t);ordu.x=y.ax+(y.bx-y.ax)*t;ordu.z=y.az+(y.bz-y.az)*t;ordu.h=Math.atan2(y.bx-y.ax,y.bz-y.az);ordu.yur=1;ordu.faz+=dt*11;
     if(Math.random()<dt*25)duman.at({x:ordu.x+(Math.random()-.5),y:Math.max(.1,yukseklik(ordu.x,ordu.z))+.2,z:ordu.z+(Math.random()-.5),vy:.4,omur:1.3,b0:.4,b1:1.6,r:.75,g:.66,b:.5,a:.55});
@@ -255,7 +270,7 @@ function sarayGuncelle(dt){
   const dar=sKam.aspect<1;sKam.position.set(Math.sin(sT*.18)*1.4,dar?5.8:4.4,dar?11:6.5);sKam.lookAt(0,dar?1.3:1.9,-6);
   const l=saray.userData.gunes;l.position.set(8,18,10);l.target.position.set(0,0,-4);
 }
-return{DEVLET,SEHIR,dunyaGorunum,get uzaklik(){return hedef.d},haritaKur,haritaGuncelle,sarayKur,sarayGuncelle,heyet,renkle,orduKoy,yuru,kaydir,yakinlas,sec,ekran,odak,
+return{yilAyarla,detayVar:i=>!!detay[i]&&detay[i].visible,DEVLET,SEHIR,dunyaGorunum,get uzaklik(){return hedef.d},haritaKur,haritaGuncelle,sarayKur,sarayGuncelle,heyet,renkle,orduKoy,yuru,kaydir,yakinlas,sec,ekran,odak,
   get yuruyor(){return!!yuruyus},get sahne(){return sahne},get kam(){return kam},get saray(){return saray},get sKam(){return sKam}};
 })();
 

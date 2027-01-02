@@ -175,22 +175,27 @@ function cevre(dt){
   if(olur(20))ates.at({x:kahraman.x+R()*30,y:kahraman.y+.5+Math.random()*5,z:kahraman.z+R()*44-10,vx:.5+R(),vy:R()*.5,vz:R()*.6,omur:4,b0:.1,b1:.08,r:1,g:.88,b:.55,a:.65,sur:0});
   if(duvarZ===null){const s=G.zaman.value;for(const k of['map','normalMap','roughnessMap'])G.M.su[k].offset.set(s*.035,Math.sin(s*.4)*.03)}
 }
+function kaleTasi(){if(!cfg.kale)return G.M.tas;const m=G.M.tas.clone();m.color.copy(G.lin(cfg.kale.tas));return m}
 function surKur(){
-  const tasM=G.M.tas,ah=G.M.ahsap;
+  const K=cfg.kale,tasM=kaleTasi(),ah=G.M.ahsap,catiM=new THREE.MeshStandardMaterial({color:G.lin(K?K.renk:'#8c3b2a'),roughness:.7}),kenar=K?K.kenar:12;
   for(let i=0;i<SZ;i++){
     const x=(i-(SZ-1)/2)*SW,kapi=i===11,gr=new THREE.Group();gr.position.set(x,0,duvarZ);sahne.add(gr);
     if(kapi){G.mesh(G.box(SW,SH*.72,.5),ah,0,SH*.36,0,gr);for(const s of[-1,1])G.mesh(G.box(SW,.22,.66),G.M.demir,0,SH*.36+s*1.2,0,gr);G.mesh(G.box(SW,SH*.3,2.2),tasM,0,SH*.9,0,gr)}
     else{G.mesh(G.box(SW,SH,2),tasM,0,SH/2,0,gr);for(let j=0;j<3;j++)G.mesh(G.box(1.1,1,2.1),tasM,-2+j*2,SH+.5,0,gr)}
-    if(i%4===2){G.mesh(G.cyl(2.4,2.8,SH+3,12),tasM,-SW/2,(SH+3)/2,0,gr);G.mesh(G.cone(2.9,3,12),new THREE.MeshStandardMaterial({color:G.lin('#8c3b2a'),roughness:.7}),-SW/2,SH+4.5,0,gr)}
+    if(i%4===2){G.mesh(G.cyl(2.4,2.8,SH+3,kenar),tasM,-SW/2,(SH+3)/2,0,gr).rotation.y=Math.PI/4;
+      if(!K||K.cati==='koni')G.mesh(G.cone(2.9,3,kenar),catiM,-SW/2,SH+4.5,0,gr).rotation.y=Math.PI/4;
+      else for(const[a,b]of[[-1,-1],[1,-1],[1,1],[-1,1]])G.mesh(G.box(1,1,1),tasM,-SW/2+a*1.2,SH+3.4,b*1.2,gr)}
+    if(K&&K.serit&&!kapi)G.mesh(G.box(SW,.5,2.08),new THREE.MeshStandardMaterial({color:G.lin(K.serit),roughness:.85}),0,SH*.55,0,gr)
     const can=Math.round((kapi?KAPI_CAN:SUR_CAN)*(1+(cfg.sur||0)*.35));
     if(i%4===2)kuleler.push({x:x-SW/2,i,dolum:1+kuleler.length*.3});
-    surlar.push({x,kapi,can,tam:can,gr,acik:false});
+    const ilk=Math.round(can*(1-.6*(cfg.surHasar||0)));
+    surlar.push({x,kapi,can:ilk,ilk,tam:can,gr,acik:false});
   }
 }
 /* taşlar ve renkli parçalar ayrı ayrı tek geometride birleşir: toplam iki çizim çağrısı */
 function kaleKur(){
   const tas=[],renkli=[],Z=kaleZ(),on=cfg.savunan===1?1:-1; /* kapı sura bakar */
-  const bayrak=cfg.savunan===1?cfg.dusmanRenk:cfg.benimRenk,kiremit='#8c3b2a',ahsap='#54391f',koyu='#241c16';
+  const bayrak=cfg.savunan===1?cfg.dusmanRenk:cfg.benimRenk,kiremit=cfg.kale?cfg.kale.renk:'#8c3b2a',ahsap='#54391f',koyu='#241c16';
   const T=(g,x,y,z,ry=0)=>tas.push(G.p(g,'#ffffff',x,y,z,0,ry,0)),K=(g,renk,x,y,z,ry=0)=>renkli.push(G.p(g,renk,x,y,z,0,ry,0));
   const mazgal=(x0,z0,x1,z1,h)=>{const n=Math.floor(Math.hypot(x1-x0,z1-z0)/2);for(let i=0;i<=n;i++)T(G.box(.9,.8,.9),x0+(x1-x0)*i/n,h+.4,z0+(z1-z0)*i/n)};
   const kule=(x,z,r,h)=>{T(G.cyl(r,r*1.15,h,10),x,h/2,z);K(G.cone(r*1.3,r*1.4,10),kiremit,x,h+r*.7,z);
@@ -218,7 +223,7 @@ function kaleKur(){
     K(G.box(1,1.6,.1),koyu,x+Math.sin(ry)*on*(boy/2+.03),.8,z+Math.cos(ry)*on*(boy/2+.03),ry);
     yapilar.push({x,z,r:Math.max(en,boy)*.55});
   }
-  for(const[L,mat]of[[tas,G.M.tas],[renkli,G.vmat(.85)]]){const m=G.mesh(G.merge(L),mat,0,0,0,sahne);m.name='yerlesim'}
+  for(const[L,mat]of[[tas,kaleTasi()],[renkli,G.vmat(.85)]]){const m=G.mesh(G.merge(L),mat,0,0,0,sahne);m.name='yerlesim'}
 }
 function surVur(s,d){
   if(s.acik)return;s.can-=d;
@@ -509,7 +514,8 @@ function bitir(kazandi){
     kalan[t].top=toplar.filter(x=>x.takim===t&&x.can>0).length+Math.max(0,(ilk[t].top||0)-8);
   }
   if(!kazandi)kalan[0].top=0;
-  cfg.bitince({kazandi,kalan:kalan[0],dusmanKalan:kalan[1],yarali:!canli(kahraman)});
+  const yikim=surlar.reduce((a,s)=>a+s.ilk-Math.max(0,s.can),0)/(KAPI_CAN+3*SUR_CAN);
+  cfg.bitince({surHasar:surlar.length?Math.min(1,(cfg.surHasar||0)+yikim):undefined,kazandi,kalan:kalan[0],dusmanKalan:kalan[1],yarali:!canli(kahraman)});
 }
 /* sahneye özel geometri, malzeme, gölge ve gökyüzü dokusunu bırakır; ortak G.M malzemeleri kalır */
 function sahneSil(){

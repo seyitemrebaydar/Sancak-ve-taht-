@@ -88,6 +88,8 @@ function yonetimAyi(){
   S.moral+=Math.sign(50-S.moral)*Math.min(3,Math.abs(50-S.moral));
   if(S.huzur<20&&Math.random()<.15){const L=benimSehir(),i=L[Math.random()*L.length|0];if(i!==undefined){const g=S.sehir[i].g;for(const t of TUR)g[t]=Math.floor((g[t]||0)*.7);S.akce=Math.max(0,S.akce-200);gunluk(C[i][0]+' halkı ağır vergiye isyan etti!')}}
 }
+/* ---------- surlar: şehre göre seviye, kuşatma hasarı kalıcıdır ve aylarla onarılır ---------- */
+const surSeviye=i=>Math.max(0,C[i][4]-3)+(G.Kale.belgeli(i)?1:0);
 /* ---------- ekonomi ve ay ---------- */
 function gelir(){
   let g=0;for(const i of benimSehir()){const v=pasa(S.sehir[i].vali);g+=(C[i][4]*150)*(v?1+v.idare*.08:1)}
@@ -119,6 +121,7 @@ function devletEkonomisi(){
 }
 function ayGecir(){
   S.ay++;S.akce+=gelir()-gider();yonetimAyi();
+  for(const s of S.sehir)if(s.hasar)s.hasar=Math.max(0,Math.round((s.hasar-.12)*100)/100);
   if(S.akce<0){for(const k in B)if(k!=='top')S.ordu[k]=Math.floor(S.ordu[k]*.9);S.akce=0;gunluk('Hazine boş! Ulufe alamayan askerlerin bir kısmı dağıldı.')}
   const k=S.yapi.kisla,artis={azap:8+k*6,yaya:4+k*4,okcu:4+k*4,akinci:2+k*2,sipahi:1+k,yeniceri:k,top:.25};
   for(const t in artis)S.havuz[t]=Math.min(artis[t]*5,S.havuz[t]+artis[t]);
@@ -153,12 +156,13 @@ function sonrakiIs(){
   if(S.kuyruk.length){const q=S.kuyruk[0],s=S.sehir[q.h];if(s.o!=='ben'){S.kuyruk.shift();seferDon(q,q.ordu);return}
     const burada=S.konum===q.h,sav=topla(s.g,burada?S.ordu:bos());
     modal(C[q.h][0]+' kuşatma altında','<p>'+D[q.d][0]+' '+sayi(q.ordu)+' askerle saldırıyor. Savunmada '+sayi(sav)+' asker var'+(burada?' ve ordunun başındasın.':'.')+'</p>',[
-      ['3B komuta et',()=>{S.kuyruk.shift();savas({benim:sav,dusman:q.ordu,d:q.d,kusatma:true,savunan:0,tohum:q.h},r=>savunmaSonu(q,burada,sav,r))}],
+      ['3B komuta et',()=>{S.kuyruk.shift();savas({benim:sav,dusman:q.ordu,d:q.d,kusatma:true,savunan:0,tohum:q.h,sehir:q.h},r=>savunmaSonu(q,burada,sav,r))}],
       ['Otomatik çöz',()=>{S.kuyruk.shift();const r=oto(sav,q.ordu,1.4+S.yapi.sur*.2,false);savunmaSonu(q,burada,sav,r);ciz();sonrakiIs()}]])}
 }
 const topla=(a,b)=>{const r=bos();for(const k in r)r[k]=(a[k]||0)+(b[k]||0);return r};
 function savunmaSonu(q,burada,once,r){
   const s=S.sehir[q.h];
+  s.hasar=r.surHasar!==undefined?r.surHasar:Math.min(1,(s.hasar||0)+.25);
   if(r.kazandi){const k=Object.assign(bos(),r.kalan);seferDon(q,r.dusmanKalan);
     if(burada){const oran={};for(const t in k){const o=once[t]?k[t]/once[t]:0;oran[t]=o;s.g[t]=Math.round(s.g[t]*o);S.ordu[t]=Math.round(S.ordu[t]*o)}}else s.g=k;
     S.akce+=200;gunluk(C[q.h][0]+' savunuldu, düşman püskürtüldü.')}
@@ -175,12 +179,13 @@ function oto(ben,dusman,carpan,saldiran){
 /* ---------- savaşa giriş ---------- */
 function savas(c,bitince){
   mod='savas';document.body.classList.add('savasta');$('#yukle').hidden=false;
-  setTimeout(()=>{Savas.baslat({benim:c.benim,dusman:c.dusman,benimRenk:S.renk,dusmanRenk:c.d?D[c.d][1]:'#3a3a3a',kusatma:c.kusatma,dusmanD:c.d,savunan:c.savunan,sur:c.savunan===0?S.yapi.sur:(c.sur||0),serdar:serdar()?serdar().savas:0,moral:moralEtki(),tohum:c.tohum||1,
+  setTimeout(()=>{Savas.baslat({benim:c.benim,dusman:c.dusman,benimRenk:S.renk,dusmanRenk:c.d?D[c.d][1]:'#3a3a3a',kusatma:c.kusatma,dusmanD:c.d,savunan:c.savunan,sur:c.savunan===0?S.yapi.sur+(c.sehir===undefined?0:surSeviye(c.sehir)):(c.sur||0),kale:c.sehir===undefined?null:G.Kale.stil(c.sehir),surHasar:c.sehir===undefined?0:S.sehir[c.sehir].hasar||0,serdar:serdar()?serdar().savas:0,moral:moralEtki(),tohum:c.tohum||1,
     bitince:r=>{const say=o=>sayi(o);setTimeout(()=>modal(r.kazandi?'Zafer!':'Bozgun','<p>Senden kalan: <b>'+say(r.kalan)+'</b> / '+say(c.benim)+'<br>Düşmandan kalan: <b>'+say(r.dusmanKalan)+'</b> / '+say(c.dusman)+(r.yarali?'<br>Savaşta yaralandın, hekimler seni kurtardı.':'')+'</p>',[['Haritaya dön',()=>{Savas.kapat();mod='harita';document.body.classList.remove('savasta');bitince(r);boyut();ciz();sonrakiIs()}]]),600)}});
     G.Post.uygula([Savas.sahne]);taktikPaneli(true);boyut();$('#yukle').hidden=true},60);
 }
 function fetih(i,r){
   const s=S.sehir[i],d=s.o;
+  if(r.surHasar!==undefined)s.hasar=r.surHasar;
   if(r.kazandi){const k=Object.assign(bos(),r.kalan);s.o='ben';s.g=bos();for(const t of['azap','yaya','okcu']){const n=Math.round(k[t]*.25);s.g[t]=n;k[t]-=n}S.ordu=k;s.vali=null;
     const g=C[i][4]*350;S.akce+=g;gunluk(C[i][0]+' fethedildi! Ganimet '+g+' akçe.');
     if(!devletSehir(d).length){S.iliski[d].savas=false;gunluk(D[d][0]+' tarihe karıştı.')}
@@ -193,8 +198,8 @@ function kusat(i,otomatik){
   if(sayi(S.ordu)-S.ordu.top<5)return toast('Kuşatma için en az 5 asker gerek.');
   if(!il.savas){il.savas=true;il.ittifak=false;il.p=Math.min(il.p,-50);gunluk(D[s.o][0]+' devletine savaş ilan ettin.')}
   const sav=Object.assign(bos(),s.g);
-  if(otomatik){const r=oto(S.ordu,sav,1.8+C[i][4]*.12,true);fetih(i,r);toast(r.kazandi?C[i][0]+' fethedildi!':'Kuşatma püskürtüldü.');ciz();sonrakiIs();return}
-  savas({benim:Object.assign(bos(),S.ordu),dusman:sav,d:s.o,kusatma:true,savunan:1,sur:C[i][4]>=4?C[i][4]-3:0,tohum:i},r=>fetih(i,r));
+  if(otomatik){const h=s.hasar||0,r=oto(S.ordu,sav,(1.8+C[i][4]*.12)*(1-.3*h),true);r.surHasar=Math.min(1,h+.25);fetih(i,r);toast(r.kazandi?C[i][0]+' fethedildi!':'Kuşatma püskürtüldü.');ciz();sonrakiIs();return}
+  savas({benim:Object.assign(bos(),S.ordu),dusman:sav,d:s.o,kusatma:true,savunan:1,sur:surSeviye(i),sehir:i,tohum:i},r=>fetih(i,r));
 }
 function eskiya(){
   if(S.av===S.ay)return toast('Bu ay çevredeki eşkıyayı zaten temizledin.');
@@ -219,7 +224,7 @@ const dz=(ad,arg,t,pasif)=>'<button data-is="'+ad+'" data-a="'+arg+'"'+(pasif?' 
 const asker=a=>Object.keys(B).filter(k=>a[k]>0).map(k=>a[k]+' '+B[k].ad).join(', ')||'yok';
 function panelHarita(){
   const i=sec??S.konum,s=S.sehir[i],c=C[i],il=S.iliski[s.o];
-  let h='<h2><i style="background:'+renk(s.o)+'"></i>'+c[0]+'</h2><p>'+kacis(devAd(s.o))+(il?(il.vasal?' · vasalın':il.ittifak?' · müttefik':il.savas?' · savaşta':''):'')+'<br>Garnizon '+sayi(s.g)+' asker · büyüklük '+'●'.repeat(c[4])+'</p><div class="sira">';
+  let h='<h2><i style="background:'+renk(s.o)+'"></i>'+c[0]+'</h2><p>'+kacis(devAd(s.o))+(il?(il.vasal?' · vasalın':il.ittifak?' · müttefik':il.savas?' · savaşta':''):'')+'<br>Garnizon '+sayi(s.g)+' asker · büyüklük '+'●'.repeat(c[4])+'<br>Sur seviyesi '+surSeviye(i)+(s.hasar?' · hasar %'+Math.round(s.hasar*100):'')+'</p><div class="sira">';
   if(i!==S.konum)h+=dz('yuru',i,'Orduyla yürü ('+yolAy(S.konum,i)+' ay)');
   else if(s.o==='ben'){h+=dz('birak',i,'Garnizona asker bırak')+dz('al',i,'Garnizondan asker al')+dz('sekme','ordu','Asker topla')+dz('eskiya',i,'Eşkıya avla (3B)')}
   else{const dost=il.vasal||il.ittifak;h+=dz('kusat',i,'Kuşat (3B savaş)',dost)+dz('oto',i,'Otomatik kuşat',dost)+dz('eskiya',i,'Eşkıya avla (3B)')}
@@ -227,6 +232,7 @@ function panelHarita(){
   if(s.o==='ben'){const v=pasa(s.vali),bosta=S.pasalar.filter(p=>p.isde&&p.id!==S.vezir&&p.id!==S.serdar&&!S.sehir.some(x=>x.vali===p.id));
     h+='<p>Vali: '+(v?v.ad+' (idare '+v.idare+') '+dz('valial',i,'Görevden al'):'yok'+(bosta.length?'':' · Divandan paşa al'))+'</p>';
     if(!v&&bosta.length)h+='<div class="sira">'+bosta.map(p=>dz('vali',i+':'+p.id,p.ad+' (idare '+p.idare+')')).join('')+'</div>'}
+  h+=G.Kale.bilgi(i,1300+(S.ay/12|0),kacis);
   h+='<h3>Vakayiname</h3><ul>'+S.gunluk.slice(0,6).map(g=>'<li>'+kacis(g)+'</li>').join('')+'</ul>';
   return h;
 }
@@ -272,7 +278,7 @@ function ciz(){
   $('#akce').textContent=Math.round(S.akce)+' akçe';$('#ordusay').textContent=sayi(S.ordu)+' asker · '+toplamHakim()+' şehir';
   $('#panel').dataset.s=sekme;$('#panel').innerHTML={harita:panelHarita,ordu:panelOrdu,divan:panelDivan,dip:panelDip}[sekme]();
   document.querySelectorAll('[data-sekme]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sekme===sekme));
-  Dunya.renkle(S.sehir.map(s=>s.o),renk,S.renk);Dunya.sec(sec??S.konum);
+  Dunya.yilAyarla(1300+(S.ay/12|0));Dunya.renkle(S.sehir.map(s=>s.o),renk,S.renk);Dunya.sec(sec??S.konum);
   if(mod!=='savas'){mod=sekme==='divan'?'saray':'harita';if(mod==='saray')heyetKur();boyut()}
 }
 const IS={
