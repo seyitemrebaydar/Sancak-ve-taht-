@@ -21,6 +21,7 @@ class Oyun:
         self.g.on('pageerror', lambda e: HATA.append(str(e)))
         self.g.route('**/cdnjs.cloudflare.com/**', lambda r: r.fulfill(path=str(THREE), content_type='application/javascript'))
         self.g.route('**/fonts.googleapis.com/**', lambda r: r.fulfill(body='', content_type='text/css'))
+        self.g.add_init_script('window.ZAMAN_DUR=true')
         if betik:
             self.g.add_init_script(betik)
         self.g.goto(URL)
@@ -56,7 +57,7 @@ class Oyun:
         if sakin:
             self.q('()=>{window.r0=Math.random;Math.random=()=>.99}')
         for _ in range(n):
-            self.q("()=>{document.querySelector('#modal').hidden=true;document.querySelector('#ayBitir').click()}")
+            self.q("()=>{document.querySelector('#modal').hidden=true;Zaman.ilerle()}")
         if sakin:
             self.q('()=>{Math.random=window.r0}')
 

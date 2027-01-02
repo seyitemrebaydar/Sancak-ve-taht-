@@ -23,7 +23,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--altin);outline-
 #panel{pointer-events:auto;overflow:auto;min-height:0;background:rgba(16,37,74,.95);border-top:2px solid var(--altin);padding-block:10px;padding-left:var(--sol);padding-right:var(--sag);max-height:34vh}
 #panel.kapali{display:none}
 #nav{pointer-events:auto;display:flex;gap:5px;flex-wrap:wrap;background:var(--gece);padding-block:8px;padding-left:var(--sol);padding-right:var(--sag)}
-#nav button{flex:1 1 auto;padding-inline:6px}#ayBitir{background:var(--mercan);border-color:var(--mercan)}
+#nav button{flex:1 1 auto;padding-inline:6px}#ayCubuk{display:block;width:96px;height:4px;margin-top:3px;background:#ffffff33;border-radius:2px;overflow:hidden}#ayCubuk b{display:block;height:100%;width:0;background:var(--mercan)}#ayCubuk.durdu b{background:#9aa4b8}
 @media(min-width:760px){#alt{left:auto;width:390px;top:58px;max-height:none;justify-content:flex-end}#panel{max-height:none}}
 h2{font:21px var(--bas);margin:0 0 4px}h3{font:17px var(--bas);margin:12px 0 4px;color:var(--altin)}
 p{margin:6px 0}ul{margin:4px 0;padding-left:18px;color:var(--soluk)}
@@ -112,10 +112,10 @@ input[type=text]{display:block;width:100%;box-sizing:border-box;margin:3px 0 10p
 <div id="oyun" lang="tr">
 <canvas id="tuval" aria-label="3B oyun sahnesi"></canvas>
 <div id="etiketler"></div>
-<div id="ust"><div><div id="unvan"></div><small id="devletAd"></small></div><div><div id="akce"></div><small id="ordusay"></small></div></div>
+<div id="ust"><div><div id="unvan"></div><small id="devletAd"></small><i id="ayCubuk" aria-label="Ayın ilerleyişi"><b></b></i></div><div><div id="akce"></div><small id="ordusay"></small></div></div>
 <button id="dunyaBtn" hidden>Dünya</button>
 <div id="alt"><div id="panel"></div>
-<div id="nav"><button data-sekme="harita">Harita</button><button data-sekme="ordu">Ordu</button><button data-sekme="divan">Saray</button><button data-sekme="dip">Diplomasi</button><button id="ayBitir">Ayı bitir</button><button id="grafikBtn">Grafik</button><button id="menuBtn">Menü</button></div></div>
+<div id="nav"><button data-sekme="harita">Harita</button><button data-sekme="ordu">Ordu</button><button data-sekme="divan">Saray</button><button data-sekme="dip">Diplomasi</button><button id="grafikBtn">Grafik</button><button id="menuBtn">Menü</button></div></div>
 <div id="savasHud" hidden>
   <div id="skor"><span id="say0"></span><div class="cb"><b id="cubuk0"></b></div><div class="cb"><b id="cubuk1"></b></div><span id="say1"></span></div>
   <div id="ustTus"><button id="kusBtn">Kuşbakışı</button><button id="taktikBtn">Taktik</button><button id="grafikBtn2">Grafik</button><button id="cekilBtn">Geri çekil</button></div>
@@ -1888,8 +1888,7 @@ const IS={
 function gorevden(id){if(S.vezir===id)S.vezir=null;if(S.serdar===id)S.serdar=null;S.sehir.forEach(s=>{if(s.vali===id)s.vali=null})}
 $('#panel').onclick=e=>{const b=e.target.closest('button');if(!b||Dunya.yuruyor)return;Savas.sesAc();IS[b.dataset.is](b.dataset.a);if(mod!=='savas'){kaydet();ciz()}};
 $('#nav').onclick=e=>{const b=e.target.closest('button');if(!b||Dunya.yuruyor)return;
-  if(b.id==='ayBitir'){ayGecir();kaydet();ciz();toast(tarih()+' · hazine '+Math.round(S.akce));sonrakiIs()}
-  else if(b.id==='menuBtn')anaMenu();
+  if(b.id==='menuBtn')anaMenu();
   else if(b.id==='grafikBtn')return;
   else{const p=$('#panel');if(sekme===b.dataset.sekme)p.classList.toggle('kapali');else p.classList.remove('kapali');sekme=b.dataset.sekme;ciz()}};
 
@@ -1901,7 +1900,16 @@ function gir(){$('#giris').hidden=true;document.body.classList.remove('menude');
 $('#devam').onclick=()=>{yatayKilit();S=oku();gir()};
 $('#yeniForm').onsubmit=e=>{e.preventDefault()};
 $('#kurBtn').onclick=()=>{yatayKilit();const ham=hamKayit();if(ham&&!oku())yedekle(ham,'okunamayan');yeniOyun($('#fAd').value.trim()||'Osman',$('#fDevlet').value.trim()||'Osmanlı Beyliği',document.querySelector('[name=renk]:checked').value);kaydet();gir();
-  modal('Beyliğin kuruldu','<p><b>Harita:</b> bir şehre dokun, ordunla yürü, kuşat.<br><b>Divan:</b> paşa tut, sadrazam ata, saray ve tophane yap.<br><b>Savaş:</b> sol çubukla atını sür, kılıçla vur, askerine emir ver.</p><p>Güçlenmek için önce eşkıya avla, asker topla, sonra İznik’e yürü.</p>',[['Başla',()=>{}]])};
+  modal('Beyliğin kuruldu','<p><b>Harita:</b> bir şehre dokun, ordunla yürü, kuşat.<br><b>Divan:</b> paşa tut, sadrazam ata, saray ve tophane yap.<br><b>Zaman:</b> haritada kendiliğinden akar; Ordu, Saray, Diplomasi ve pencereler açıkken durur.<br><b>Savaş:</b> sol çubukla atını sür, kılıçla vur, askerine emir ver.</p><p>Güçlenmek için önce eşkıya avla, asker topla, sonra İznik’e yürü.</p>',[['Başla',()=>{}]])};
+
+/* ---------- zaman: haritada kendiliğinden akar; pencere, menü, divan, yürüyüş ve savaşta durur ---------- */
+const AY_SURE=30000;let gecen=0,sonAn=performance.now();
+const zamanDurdu=()=>!S||mod!=='harita'||Dunya.yuruyor||document.hidden||!$('#modal').hidden||!$('#giris').hidden||dikMi.matches||(sekme!=='harita'&&!$('#panel').classList.contains('kapali'));
+function ayIlerle(){gecen=0;ayGecir();kaydet();ciz();toast(tarih()+' · hazine '+Math.round(S.akce));sonrakiIs()}
+const Zaman=window.Zaman={ilerle:ayIlerle,SURE:AY_SURE,dur:!!window.ZAMAN_DUR};
+setInterval(()=>{const an=performance.now(),dt=Math.min(500,an-sonAn);sonAn=an;const durdu=zamanDurdu();
+  $('#ayCubuk').classList.toggle('durdu',durdu);if(durdu||Zaman.dur)return;
+  gecen+=dt;$('#ayCubuk b').style.width=Math.min(100,gecen/Zaman.SURE*100)+'%';if(gecen>=Zaman.SURE)ayIlerle()},250);
 
 /* ---------- grafik ayarları ---------- */
 const GRAFIK={golge:'Güneş gölgeleri',ao:'Ambient occlusion',gi:'Global illumination (ekran uzayı)',sis:'Volumetrik sis',normal:'Normal mapping',puruz:'Roughness haritaları',kan:'Kan ve zemin izleri',oto:'Kasarsa otomatik hafiflet'};

@@ -14,7 +14,7 @@ def test(b):
     tap('[data-sekme=divan]')
     once = sum(o.kayit()['yapi'].values()); tap('[data-is=yap]:not([disabled])')
     ok('yapı inşa edildi', sum(o.kayit()['yapi'].values()) == once + 1)
-    ay = o.kayit()['ay']; tap('#ayBitir')
+    ay = o.kayit()['ay']; o.q('Zaman.ilerle()')
     for _ in range(3):
         if o.q("!document.querySelector('#modal').hidden"):
             tap('#mDugme button >> nth=-1')

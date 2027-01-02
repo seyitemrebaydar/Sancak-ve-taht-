@@ -7,7 +7,7 @@ def test(b):
     o = Oyun(b); q = o.q
     o.yeni(); o.ay()
     o.yukle(hazir(o.kayit(), 5)); a = o.kayit()
-    q('()=>{window.r0=Math.random;Math.random=()=>0.13}'); o.tik('#ayBitir', 300); q('()=>{Math.random=window.r0}')
+    q('()=>{window.r0=Math.random;Math.random=()=>0.13}'); (q('Zaman.ilerle()'), o.g.wait_for_timeout(300)); q('()=>{Math.random=window.r0}')
     s = o.kayit(); ordu = sum(s['kuyruk'][0]['ordu'].values())
     q("document.querySelector('#mDugme button').click()"); o.g.wait_for_timeout(2000)
     o.g.wait_for_function('Savas.acik', timeout=SURE); o.g.wait_for_timeout(1500)

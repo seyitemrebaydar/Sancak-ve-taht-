@@ -10,7 +10,7 @@ def test(b):
     def sefer(guclu):
         o.yukle(hazir(taban, guclu)); once = o.kayit()
         q('()=>{window.r0=Math.random;Math.random=()=>0.13}')  # sefer açılır, olay çıkmaz
-        o.tik('#ayBitir', 300); q('()=>{Math.random=window.r0}')
+        (q('Zaman.ilerle()'), o.g.wait_for_timeout(300)); q('()=>{Math.random=window.r0}')
         return once, o.kayit()
     a, s = sefer(5); K = s['kuyruk']
     ok('sefer oluşuyor', len(K) == 1)

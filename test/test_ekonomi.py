@@ -36,7 +36,7 @@ def test(b):
     ok(f'oyuncu ekonomisi sabit (akçe {o.kayit()["akce"]}, beklenen 2109)', o.kayit()['akce'] == 2109)
     o.yukle(taban)
     for _ in range(150):
-        q("()=>{let n=0;while(!document.querySelector('#modal').hidden&&n++<5){const L=[...document.querySelectorAll('#mDugme button')];if(/Yeni devlet/.test(L[0].textContent))return;L.pop().click()}document.querySelector('#ayBitir').click()}")
+        q("()=>{let n=0;while(!document.querySelector('#modal').hidden&&n++<5){const L=[...document.querySelectorAll('#mDugme button')];if(/Yeni devlet/.test(L[0].textContent))return;L.pop().click()}Zaman.ilerle()}")
     s = o.kayit()
     eksi = [v for c in s['sehir'] for v in c['g'].values() if v < 0 or v != int(v)]
     ok(f'150 ay: ay {s["ay"]}, eksi asker ve hazine yok', s['ay'] >= 60 and not eksi and min(s['hazine'].values()) >= 0)

@@ -280,8 +280,7 @@ const IS={
 function gorevden(id){if(S.vezir===id)S.vezir=null;if(S.serdar===id)S.serdar=null;S.sehir.forEach(s=>{if(s.vali===id)s.vali=null})}
 $('#panel').onclick=e=>{const b=e.target.closest('button');if(!b||Dunya.yuruyor)return;Savas.sesAc();IS[b.dataset.is](b.dataset.a);if(mod!=='savas'){kaydet();ciz()}};
 $('#nav').onclick=e=>{const b=e.target.closest('button');if(!b||Dunya.yuruyor)return;
-  if(b.id==='ayBitir'){ayGecir();kaydet();ciz();toast(tarih()+' · hazine '+Math.round(S.akce));sonrakiIs()}
-  else if(b.id==='menuBtn')anaMenu();
+  if(b.id==='menuBtn')anaMenu();
   else if(b.id==='grafikBtn')return;
   else{const p=$('#panel');if(sekme===b.dataset.sekme)p.classList.toggle('kapali');else p.classList.remove('kapali');sekme=b.dataset.sekme;ciz()}};
 
@@ -293,7 +292,16 @@ function gir(){$('#giris').hidden=true;document.body.classList.remove('menude');
 $('#devam').onclick=()=>{yatayKilit();S=oku();gir()};
 $('#yeniForm').onsubmit=e=>{e.preventDefault()};
 $('#kurBtn').onclick=()=>{yatayKilit();const ham=hamKayit();if(ham&&!oku())yedekle(ham,'okunamayan');yeniOyun($('#fAd').value.trim()||'Osman',$('#fDevlet').value.trim()||'Osmanlı Beyliği',document.querySelector('[name=renk]:checked').value);kaydet();gir();
-  modal('Beyliğin kuruldu','<p><b>Harita:</b> bir şehre dokun, ordunla yürü, kuşat.<br><b>Divan:</b> paşa tut, sadrazam ata, saray ve tophane yap.<br><b>Savaş:</b> sol çubukla atını sür, kılıçla vur, askerine emir ver.</p><p>Güçlenmek için önce eşkıya avla, asker topla, sonra İznik’e yürü.</p>',[['Başla',()=>{}]])};
+  modal('Beyliğin kuruldu','<p><b>Harita:</b> bir şehre dokun, ordunla yürü, kuşat.<br><b>Divan:</b> paşa tut, sadrazam ata, saray ve tophane yap.<br><b>Zaman:</b> haritada kendiliğinden akar; Ordu, Saray, Diplomasi ve pencereler açıkken durur.<br><b>Savaş:</b> sol çubukla atını sür, kılıçla vur, askerine emir ver.</p><p>Güçlenmek için önce eşkıya avla, asker topla, sonra İznik’e yürü.</p>',[['Başla',()=>{}]])};
+
+/* ---------- zaman: haritada kendiliğinden akar; pencere, menü, divan, yürüyüş ve savaşta durur ---------- */
+const AY_SURE=30000;let gecen=0,sonAn=performance.now();
+const zamanDurdu=()=>!S||mod!=='harita'||Dunya.yuruyor||document.hidden||!$('#modal').hidden||!$('#giris').hidden||dikMi.matches||(sekme!=='harita'&&!$('#panel').classList.contains('kapali'));
+function ayIlerle(){gecen=0;ayGecir();kaydet();ciz();toast(tarih()+' · hazine '+Math.round(S.akce));sonrakiIs()}
+const Zaman=window.Zaman={ilerle:ayIlerle,SURE:AY_SURE,dur:!!window.ZAMAN_DUR};
+setInterval(()=>{const an=performance.now(),dt=Math.min(500,an-sonAn);sonAn=an;const durdu=zamanDurdu();
+  $('#ayCubuk').classList.toggle('durdu',durdu);if(durdu||Zaman.dur)return;
+  gecen+=dt;$('#ayCubuk b').style.width=Math.min(100,gecen/Zaman.SURE*100)+'%';if(gecen>=Zaman.SURE)ayIlerle()},250);
 
 /* ---------- grafik ayarları ---------- */
 const GRAFIK={golge:'Güneş gölgeleri',ao:'Ambient occlusion',gi:'Global illumination (ekran uzayı)',sis:'Volumetrik sis',normal:'Normal mapping',puruz:'Roughness haritaları',kan:'Kan ve zemin izleri',oto:'Kasarsa otomatik hafiflet'};
